@@ -10,7 +10,7 @@ A free Quran app to read, listen and memorize. Named after my mother, Ebtihal.
 - **Check my recitation**: recite an ayah or a passage and the app listens, then colors each word as correct, wrong, missed or unclear. The speech model runs on the device, so the voice recording never leaves the phone. It needs a one time model download of about 88 MB. It checks words, not tajweed rules, and only the Hafs reading.
 - **Fonts**: four Quran fonts (Amiri Quran, Scheherazade, Lateef, Noto Naskh) and three heading styles (Ottoman Ruqaa, Kufi, Naskh). Text size is adjustable.
 - **Translations** in 10 languages plus transliteration. App interface in Arabic and English.
-- Search (surah names, Arabic text, translations, references like `2:255`), bookmarks, continue reading, juz index, light, paper and dark themes.
+- Search (surah names, Arabic text, translations, references like `2:255`, `page 50` or `juz 3`), mushaf page numbers, bookmarks, continue reading, juz index, light, paper and dark themes.
 - **Tafsir Al Muyassar** for every ayah, one tap from the ayah menu.
 - **Progress**: recitation check results are saved per ayah. Each surah shows how much of it is mastered, and the home screen lists the ayahs to review and the surahs opened most often.
 - **Offline audio**: save a surah's recitation on the device and play it with no connection. Reading always works offline once opened.

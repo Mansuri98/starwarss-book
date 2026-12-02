@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BASMALA, arNum, hasBasmala, juzOf, loadTranslation, loadTranslit, type Quran } from './data';
+import { BASMALA, arNum, hasBasmala, juzOf, pageOf, loadTranslation, loadTranslit, type Quran } from './data';
 import { countOpen, library, setLastRead, settings, useStore } from './store';
 import { audioState, cancelDownload, downloadSurah, isSurahSaved, removeSurah } from './audioCache';
 import { strings } from './i18n';
@@ -101,6 +101,8 @@ export default function Reader({ quran, surah, target, openSheet }: Props) {
   const sajda = new Set(quran.sajda.filter((x) => x.startsWith(`${surah}:`)).map((x) => +x.split(':')[1]));
   const juzStart = new Map<number, number>();
   quran.juz.forEach(([s, a], i) => s === surah && juzStart.set(a, i + 1));
+  const pageStart = new Map<number, number>();
+  quran.pages.forEach(([s, a], i) => s === surah && pageStart.set(a, i + 1));
   const attempted = Object.keys(lib.scores).filter((k) => k.startsWith(`${surah}:`));
   const mastered = attempted.filter((k) => lib.scores[k].last === 100).length;
   const saved = audio.version >= 0 && isSurahSaved(cfg.reciter, surah, info.n);
@@ -120,7 +122,7 @@ export default function Reader({ quran, surah, target, openSheet }: Props) {
         <div className="bar-title">
           <strong>{isAr ? `سورة ${info.name}` : info.en}</strong>
           <span>
-            {t.juzN} {num(juzOf(quran, surah, visible))} · {t.ayah} {num(visible)}
+            {t.juzN} {num(juzOf(quran, surah, visible))} · {t.pageN} {num(pageOf(quran, surah, visible))} · {t.ayah} {num(visible)}
           </span>
         </div>
         <button className="icon-btn" onClick={() => openSheet({ kind: 'recite', surah, from: visible })} aria-label={t.recite}>
@@ -224,7 +226,7 @@ export default function Reader({ quran, surah, target, openSheet }: Props) {
               const a = i + 1;
               return (
                 <li key={a} data-a={a} className={`ayah${activeAyah === a ? ' active' : ''}`}>
-                  <button className="ayah-btn" onClick={() => open(a)} aria-label={`${t.ayah} ${a}`}>
+                  <button className="ayah-btn" onClick={() => open(a)}>
                     <span className="ayah-top">
                       <span className="ayah-no">
                         {num(surah)}:{num(a)}
@@ -232,6 +234,11 @@ export default function Reader({ quran, surah, target, openSheet }: Props) {
                       {juzStart.has(a) && (
                         <span className="tag strong">
                           {t.juzN} {num(juzStart.get(a)!)}
+                        </span>
+                      )}
+                      {pageStart.has(a) && (
+                        <span className="tag">
+                          {t.pageN} {num(pageStart.get(a)!)}
                         </span>
                       )}
                       {sajda.has(a) && <span className="tag">{t.sajda}</span>}

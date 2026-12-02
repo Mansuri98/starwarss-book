@@ -48,6 +48,57 @@ preloader.preload = 'auto';
 
 let gapTimer: ReturnType<typeof setTimeout> | undefined;
 let pendingAdvance = false; // paused in the middle of a gap: resume should move on
+let inGap = false; // the audio element is playing silence between two ayahs
+
+// The pause after an ayah is played as real (silent) audio. A plain timer would be frozen by the
+// phone when the screen is locked, and the repetition would stop until the app is opened again.
+const silenceUrls = new Map<number, string>();
+function silenceUrl(ms: number): string {
+  const seconds = Math.max(1, Math.round(ms / 100)) / 10;
+  let url = silenceUrls.get(seconds);
+  if (!url) {
+    const rate = 8000;
+    const n = Math.round(seconds * rate);
+    const buf = new ArrayBuffer(44 + n);
+    const v = new DataView(buf);
+    const text = (at: number, t: string) => [...t].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+    text(0, 'RIFF');
+    v.setUint32(4, 36 + n, true);
+    text(8, 'WAVEfmt ');
+    v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); // PCM
+    v.setUint16(22, 1, true); // mono
+    v.setUint32(24, rate, true);
+    v.setUint32(28, rate, true);
+    v.setUint16(32, 1, true);
+    v.setUint16(34, 8, true); // 8 bit, where 128 is silence
+    text(36, 'data');
+    v.setUint32(40, n, true);
+    new Uint8Array(buf, 44).fill(128);
+    url = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+    silenceUrls.set(seconds, url);
+  }
+  return url;
+}
+
+function endGap() {
+  clearTimeout(gapTimer);
+  inGap = false;
+}
+
+function startGap(ms: number) {
+  player.set({ status: 'gap' });
+  inGap = true;
+  audio.src = silenceUrl(ms);
+  audio.playbackRate = 1;
+  // If the silent audio cannot start, a timer does the same job while the app is open.
+  audio.play().catch((e: unknown) => {
+    if ((e as { name?: string })?.name === 'AbortError' || !inGap) return;
+    gapTimer = setTimeout(() => {
+      if (inGap) advance();
+    }, ms);
+  });
+}
 
 function urlFor(surah: number, ayah: number) {
   const r = settings.get().reciter;
@@ -70,7 +121,7 @@ function begin(src: string) {
 }
 
 function load(surah: number, ayah: number) {
-  clearTimeout(gapTimer);
+  endGap();
   pendingAdvance = false;
   if (sleepDue()) {
     stop();
@@ -131,7 +182,8 @@ export function toggle() {
     audio.pause();
     player.set({ status: 'paused' });
   } else if (st.status === 'gap') {
-    clearTimeout(gapTimer);
+    endGap();
+    audio.pause();
     pendingAdvance = true;
     player.set({ status: 'paused' });
   } else if (st.status === 'paused') {
@@ -146,7 +198,7 @@ export function toggle() {
 }
 
 export function stop() {
-  clearTimeout(gapTimer);
+  endGap();
   pendingAdvance = false;
   loadToken++;
   audio.pause();
@@ -214,6 +266,7 @@ export function skip(delta: 1 | -1) {
 }
 
 function advance() {
+  endGap();
   pendingAdvance = false;
   const st = player.get();
   const cfg = settings.get();
@@ -249,38 +302,52 @@ function advance() {
   }
 }
 
-audio.addEventListener('playing', () => player.set({ status: 'playing', error: false }));
+audio.addEventListener('playing', () => {
+  if (!inGap) player.set({ status: 'playing', error: false });
+});
 audio.addEventListener('waiting', () => {
   if (player.get().status === 'playing') player.set({ status: 'loading' });
 });
 audio.addEventListener('pause', () => {
   // Paused from outside the app (lock screen, headphones).
   const st = player.get();
+  if (inGap) {
+    if (!audio.ended && st.status === 'gap') {
+      endGap();
+      pendingAdvance = true;
+      player.set({ status: 'paused' });
+    }
+    return;
+  }
   if (!audio.ended && (st.status === 'playing' || st.status === 'loading') && audio.currentTime > 0) {
     player.set({ status: 'paused' });
   }
 });
 audio.addEventListener('play', () => {
-  if (player.get().status === 'paused') player.set({ status: 'loading' });
+  if (!inGap && player.get().status === 'paused') player.set({ status: 'loading' });
 });
 audio.addEventListener('error', () => {
+  if (inGap) return; // the fallback timer in startGap takes over
   if (player.get().active && audio.getAttribute('src')) player.set({ status: 'paused', error: true });
 });
 audio.addEventListener('ended', () => {
+  if (inGap) {
+    advance();
+    return;
+  }
   const st = player.get();
   const cfg = settings.get();
   const gap = st.memorize && st.ayah !== 0 ? cfg.gap : 0;
   const ms = gap === -1 ? ((audio.duration || 3) * 1000) / (cfg.rate || 1) + 500 : gap * 1000;
   if (ms > 0) {
-    player.set({ status: 'gap' });
-    gapTimer = setTimeout(advance, ms);
+    startGap(ms);
   } else {
     advance();
   }
 });
 
 settings.subscribe(() => {
-  audio.playbackRate = settings.get().rate;
+  if (!inGap) audio.playbackRate = settings.get().rate;
 });
 
 // When the reciter changes while something is playing, restart the current ayah with the new voice.

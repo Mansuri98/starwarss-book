@@ -5,6 +5,7 @@ import {
   normalizeArabic,
   searchArabic,
   searchTranslation,
+  westernDigits,
   type Hit,
   type Quran,
 } from './data';
@@ -30,7 +31,7 @@ export default function Home({ quran, openSheet }: { quran: Quran; openSheet: (s
     if (cfg.trLang) loadTranslation(cfg.trLang).then(setTr, () => undefined);
   }, [cfg.trLang]);
 
-  const q = query.trim();
+  const q = westernDigits(query.trim());
   const surahHits = useMemo(() => {
     if (!q) return quran.surahs;
     const nq = normalizeArabic(q);
@@ -49,6 +50,17 @@ export default function Home({ quran, openSheet }: { quran: Quran; openSheet: (s
     const m = q.match(/^(\d+)\s*[:.\s]\s*(\d+)$/);
     if (m && +m[1] >= 1 && +m[1] <= 114 && +m[2] >= 1 && +m[2] <= quran.surahs[+m[1] - 1].n) {
       return [{ s: +m[1], a: +m[2] }];
+    }
+    // "page 50", "ص ٥٠", "juz 3", "جزء ٣"
+    const pg = q.match(/^(?:page|p|صفحة|صفحه|ص)\s*(\d+)$/i);
+    if (pg && +pg[1] >= 1 && +pg[1] <= quran.pages.length) {
+      const [s, a] = quran.pages[+pg[1] - 1];
+      return [{ s, a }];
+    }
+    const jz = q.match(/^(?:juz|الجزء|جزء)\s*(\d+)$/i);
+    if (jz && +jz[1] >= 1 && +jz[1] <= 30) {
+      const [s, a] = quran.juz[+jz[1] - 1];
+      return [{ s, a }];
     }
     const arabic = /[؀-ۿ]/.test(q);
     if (arabic) return searchArabic(quran, q);
@@ -116,7 +128,7 @@ export default function Home({ quran, openSheet }: { quran: Quran; openSheet: (s
             <h2 className="section">{t.frequent}</h2>
             <div className="chips">
               {frequent.map((s) => (
-                <button key={s} className="chip surah-chip" onClick={() => go(s, 1)}>
+                <button key={s} className="chip surah-chip" onClick={() => go(s, lib.pos?.[s] ?? 1)}>
                   {name(s)}
                 </button>
               ))}

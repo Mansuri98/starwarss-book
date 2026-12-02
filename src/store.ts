@@ -102,10 +102,12 @@ export interface Library {
   last: { s: number; a: number } | null;
   scores: Record<string, AyahScore>;
   streak: { day: string; n: number };
+  /** Where reading stopped in each surah. */
+  pos: Record<number, number>;
   opens: Record<string, number>; // how often each surah was opened
 }
 
-export const library = new Store<Library>({ bookmarks: [], last: null, scores: {}, opens: {}, streak: { day: '', n: 0 } }, 'ebtihal.library');
+export const library = new Store<Library>({ bookmarks: [], last: null, scores: {}, opens: {}, streak: { day: '', n: 0 }, pos: {} }, 'ebtihal.library');
 
 export function recordScores(surah: number, results: { ayah: number; percent: number }[]) {
   const scores = { ...library.get().scores };
@@ -160,7 +162,7 @@ export function toggleBookmark(s: number, a: number) {
 export function setLastRead(s: number, a: number) {
   const last = library.get().last;
   if (last && last.s === s && last.a === a) return;
-  library.set({ last: { s, a } });
+  library.set({ last: { s, a }, pos: { ...library.get().pos, [s]: a } });
 }
 
 export const FONTS: { id: string; family: string; ar: string; en: string }[] = [

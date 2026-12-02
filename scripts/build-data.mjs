@@ -2,7 +2,7 @@
 // Run with: npm run data
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { JuzList, SajdaList, findPage, findSurahAyahByAyahId, findAyahIdBySurah } from 'quran-meta/hafs';
+import { JuzList, PageList, SajdaList, findPage, findSurahAyahByAyahId, findAyahIdBySurah } from 'quran-meta/hafs';
 
 const require = createRequire(import.meta.url);
 const out = new URL('../public/data/', import.meta.url);
@@ -19,6 +19,10 @@ if (total !== 6236) throw new Error('expected 6236 ayahs, got ' + total);
 // Juz start positions as [surah, ayah]
 const juz = [];
 for (let j = 1; j <= 30; j++) juz.push(findSurahAyahByAyahId(JuzList[j]));
+
+// Mushaf page start positions (Madina mushaf, 604 pages) as [surah, ayah]
+const pages = [];
+for (let p = 1; p <= 604; p++) pages.push(findSurahAyahByAyahId(PageList[p]));
 
 // Sajda ayahs as "surah:ayah"
 const sajda = SajdaList.filter((x) => x > 0).map((id) => findSurahAyahByAyahId(id).join(':'));
@@ -43,6 +47,7 @@ write('quran.json', {
   })),
   verses: ar.map((s) => s.verses.map((v) => standardMarks(v.text))),
   juz,
+  pages,
   sajda,
 });
 void findAyahIdBySurah;

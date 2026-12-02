@@ -105,6 +105,7 @@ function call<T>(message: object, transfer: Transferable[] = []): Promise<T> {
 
 /** Downloads the model on first use (about 88 MB), then loads it. Safe to call repeatedly. */
 export function prepareModel(onProgress?: (fraction: number) => void): Promise<void> {
+  navigator.storage?.persist?.().catch(() => undefined);
   if (!ready) {
     ready = (async () => {
       const vocab = JSON.parse(new TextDecoder().decode(await getFile(VOCAB_FILE, 21062)));

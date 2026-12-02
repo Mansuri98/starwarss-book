@@ -5,13 +5,22 @@ import { hasBasmala } from './data';
 
 const DB_NAME = 'ebtihal-audio';
 
+let opened: Promise<IDBDatabase> | null = null;
 function db(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore('ayahs');
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
+  if (!opened) {
+    opened = new Promise<IDBDatabase>((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('ayahs');
+      req.onsuccess = () => {
+        // If the browser closes the connection, open a fresh one next time.
+        req.result.onclose = () => (opened = null);
+        resolve(req.result);
+      };
+      req.onerror = () => reject(req.error);
+    });
+    opened.catch(() => (opened = null));
+  }
+  return opened;
 }
 
 function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
@@ -69,6 +78,20 @@ export function isSurahSaved(reciter: string, surah: number, count: number): boo
   return ayahList(surah, count).every(([s, a]) => isSaved(reciter, s, a));
 }
 
+/** One retry, so a single dropped request does not fail a long surah. */
+async function fetchAudio(url: string): Promise<Blob> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(String(res.status));
+      return await res.blob();
+    } catch (e) {
+      if (attempt >= 1) throw e;
+      await new Promise((r) => setTimeout(r, 800));
+    }
+  }
+}
+
 let cancelled = false;
 export const cancelDownload = () => {
   cancelled = true;
@@ -90,9 +113,7 @@ export async function downloadSurah(reciter: string, surah: number, count: numbe
       if (!next || cancelled || failed) return;
       const [s, a] = next;
       try {
-        const res = await fetch(ayahUrl(reciter, s, a));
-        if (!res.ok) throw new Error(String(res.status));
-        const blob = await res.blob();
+        const blob = await fetchAudio(ayahUrl(reciter, s, a));
         await run('readwrite', (st) => st.put(blob, keyOf(reciter, s, a)));
         known.add(keyOf(reciter, s, a));
         done++;
@@ -109,7 +130,10 @@ export async function downloadSurah(reciter: string, surah: number, count: numbe
 }
 
 export async function removeSurah(reciter: string, surah: number, count: number): Promise<void> {
-  for (let a = 1; a <= count; a++) {
+  // Al-Fatihah 1 doubles as the basmala of the other saved surahs: keep it while they need it.
+  const prefix = `${reciter}/`;
+  const keepFirst = surah === 1 && [...known].some((k) => k.startsWith(prefix) && !k.startsWith(`${prefix}001`));
+  for (let a = keepFirst ? 2 : 1; a <= count; a++) {
     const k = keyOf(reciter, surah, a);
     await run('readwrite', (s) => s.delete(k)).catch(() => undefined);
     known.delete(k);

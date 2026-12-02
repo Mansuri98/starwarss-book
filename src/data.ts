@@ -12,6 +12,7 @@ export interface Quran {
   surahs: Surah[];
   verses: string[][];
   juz: [number, number][];
+  pages: [number, number][];
   sajda: string[];
 }
 
@@ -104,11 +105,21 @@ export function searchTranslation(tr: string[][], query: string, limit = 60): Hi
   return hits;
 }
 
-export function juzOf(q: Quran, s: number, a: number): number {
-  let j = 1;
-  for (let i = 0; i < q.juz.length; i++) {
-    const [js, ja] = q.juz[i];
-    if (s > js || (s === js && a >= ja)) j = i + 1;
+/** Which part (juz or page, 1 based) of a list of start positions holds the ayah. */
+function partOf(starts: [number, number][], s: number, a: number): number {
+  let lo = 0;
+  let hi = starts.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    const [ms, ma] = starts[mid];
+    if (s > ms || (s === ms && a >= ma)) lo = mid;
+    else hi = mid - 1;
   }
-  return j;
+  return lo + 1;
 }
+export const juzOf = (q: Quran, s: number, a: number) => partOf(q.juz, s, a);
+export const pageOf = (q: Quran, s: number, a: number) => partOf(q.pages, s, a);
+
+/** Western digits for Arabic-Indic and Persian ones, so typed numbers are understood. */
+export const westernDigits = (s: string) =>
+  s.replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x6f0));
