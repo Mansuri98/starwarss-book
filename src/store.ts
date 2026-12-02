@@ -101,10 +101,11 @@ export interface Library {
   bookmarks: Bookmark[];
   last: { s: number; a: number } | null;
   scores: Record<string, AyahScore>;
+  streak: { day: string; n: number };
   opens: Record<string, number>; // how often each surah was opened
 }
 
-export const library = new Store<Library>({ bookmarks: [], last: null, scores: {}, opens: {} }, 'ebtihal.library');
+export const library = new Store<Library>({ bookmarks: [], last: null, scores: {}, opens: {}, streak: { day: '', n: 0 } }, 'ebtihal.library');
 
 export function recordScores(surah: number, results: { ayah: number; percent: number }[]) {
   const scores = { ...library.get().scores };
@@ -116,10 +117,29 @@ export function recordScores(surah: number, results: { ayah: number; percent: nu
   library.set({ scores });
 }
 
+const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+
+/** Counts consecutive days with reading. A missed day starts again from one. */
+export function nextStreak(old: { day: string; n: number } | undefined, now: Date) {
+  const today = dayKey(now);
+  if (old?.day === today) return old;
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  return { day: today, n: old?.day === dayKey(yesterday) ? old.n + 1 : 1 };
+}
+
+/** The streak as it stands today: zero once a day has been missed. */
+export function currentStreak(s: { day: string; n: number } | undefined, now = new Date()) {
+  if (!s) return 0;
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  return s.day === dayKey(now) || s.day === dayKey(yesterday) ? s.n : 0;
+}
+
 export function countOpen(surah: number) {
   const opens = { ...library.get().opens };
   opens[surah] = (opens[surah] ?? 0) + 1;
-  library.set({ opens });
+  library.set({ opens, streak: nextStreak(library.get().streak, new Date()) });
 }
 
 export function toggleFavReciter(id: string) {

@@ -181,6 +181,7 @@ export interface CheckResult {
   attempt: AttemptResult | null;
 }
 
+const PLAIN_TANWEEN: Record<string, string> = { '\u08F0': '\u064B', '\u08F1': '\u064C', '\u08F2': '\u064D' };
 const strip = (s: string) => s.replace(/[^ء-يٱ-ۓ]/g, '').replace(/[ٱأإآ]/g, 'ا');
 const BASMALA_WORDS = ['بسم', 'الله', 'الرحمن', 'الرحيم'];
 const ISTIADHA_WORDS = ['اعوذ', 'بالله', 'من', 'الشيطان', 'الرجيم'];
@@ -227,7 +228,8 @@ export async function checkRecitation(pcm: Float32Array, ayahs: string[]): Promi
   const boundaries = new Set<number>();
   for (const a of ayahs) {
     if (expected.length) boundaries.add(expected.length);
-    expected.push(...a.split(/\s+/).filter(Boolean));
+    // The judge does not know the open tanween marks, so it gets the common ones.
+    expected.push(...a.replace(/[\u08F0-\u08F2]/g, (c) => PLAIN_TANWEEN[c]).split(/\s+/).filter(Boolean));
   }
   // Seeking refuge and the basmala before the ayah are not mistakes.
   const startsWithBasmala = BASMALA_WORDS.every((w, i) => strip(expected[i] ?? '') === w);

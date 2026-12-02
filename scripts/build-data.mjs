@@ -24,6 +24,13 @@ for (let j = 1; j <= 30; j++) juz.push(findSurahAyahByAyahId(JuzList[j]));
 const sajda = SajdaList.filter((x) => x > 0).map((id) => findSurahAyahByAyahId(id).join(':'));
 if (sajda.length !== 15) throw new Error('expected 15 sajdas, got ' + sajda.length);
 
+// The source text follows the King Fahd Complex font encoding, where three codes stand for the
+// "open" tanween shapes. Standard Unicode fonts draw other marks (or an empty box) for those codes,
+// so they are mapped to the proper Unicode open tanween marks. A stray thin space inside one word
+// is removed so the word stays whole.
+const standardMarks = (t) =>
+  t.replace(/\u0657/g, '\u08F0').replace(/\u065E/g, '\u08F1').replace(/\u0656/g, '\u08F2').replace(/\u2009/g, '');
+
 write('quran.json', {
   surahs: ar.map((s, i) => ({
     id: s.id,
@@ -34,7 +41,7 @@ write('quran.json', {
     n: s.total_verses,
     page: findPage(s.id, 1),
   })),
-  verses: ar.map((s) => s.verses.map((v) => v.text)),
+  verses: ar.map((s) => s.verses.map((v) => standardMarks(v.text))),
   juz,
   sajda,
 });

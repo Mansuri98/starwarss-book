@@ -8,7 +8,7 @@ import {
   type Hit,
   type Quran,
 } from './data';
-import { library, settings, useStore } from './store';
+import { currentStreak, library, settings, useStore } from './store';
 import { strings } from './i18n';
 import { go, type SheetState } from './App';
 import { GearIcon, SearchIcon, CloseIcon } from './icons';
@@ -58,6 +58,7 @@ export default function Home({ quran, openSheet }: { quran: Quran; openSheet: (s
   const name = (s: number) => (isAr ? quran.surahs[s - 1].name : quran.surahs[s - 1].en);
   const last = lib.last;
   // The app learns from use: surahs opened often, and ayahs that went wrong in recitation checks.
+  const streak = currentStreak(lib.streak);
   const frequent = Object.entries(lib.opens)
     .filter(([s, n]) => n >= 3 && +s !== last?.s)
     .sort((a, b) => b[1] - a[1])
@@ -108,6 +109,7 @@ export default function Home({ quran, openSheet }: { quran: Quran; openSheet: (s
             </span>
           </button>
         )}
+        {!q && streak >= 2 && <p className="streak">{t.streak(streak, num(streak))}</p>}
 
         {!q && frequent.length > 0 && (
           <section className="quick">

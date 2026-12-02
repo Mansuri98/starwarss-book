@@ -1187,3 +1187,11 @@ input[type='range'] {
   overflow-y: auto;
   border-bottom: 1px solid var(--line);
 }
+
+.streak {
+  margin: 10px 4px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gold-ink);
+  text-align: center;
+}

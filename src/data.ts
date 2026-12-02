@@ -56,7 +56,7 @@ export const arNum = (n: number) => String(n).replace(/\d/g, (d) => AR_DIGITS[+d
 
 // --- Search ---------------------------------------------------------------
 
-const MARKS = /[ؐ-ًؚ-ٟۖ-ۭـ]/g;
+const MARKS = /[ؐ-ًؚ-ٟۖ-ۭـ\u08F0-\u08F2]/g;
 
 function fold(s: string, dagger: string): string {
   return s

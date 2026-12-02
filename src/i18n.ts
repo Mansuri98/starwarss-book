@@ -82,6 +82,8 @@ const ar = {
   dedication: 'هدية لأمي الغالية ابتهال',
   themeAuto: 'تلقائي',
   frequent: 'تقرئينها كثيراً',
+  streak: (n: number, shown: string) =>
+    (n === 2 ? 'يومان متتاليان' : n <= 10 ? `${shown} أيام متتالية` : `${shown} يوماً متتالياً`) + ' مع القرآن، بارك الله فيكِ',
   review: 'آيات تحتاج مراجعة',
   reviewHint: 'من اختبارات تلاوتك السابقة',
   memorized: 'أتقنتِ',
@@ -214,6 +216,7 @@ const en: typeof ar = {
   dedication: 'Made with love for my mother, Ebtihal',
   themeAuto: 'Auto',
   frequent: 'You read these often',
+  streak: (_n: number, shown: string) => `${shown} days in a row with the Quran`,
   review: 'Ayahs to review',
   reviewHint: 'From your earlier recitation checks',
   memorized: 'Mastered',
