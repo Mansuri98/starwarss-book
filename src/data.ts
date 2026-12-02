@@ -1,0 +1,113 @@
+export interface Surah {
+  id: number;
+  name: string;
+  en: string;
+  meaning: string;
+  type: 'meccan' | 'medinan';
+  n: number;
+  page: number;
+}
+
+export interface Quran {
+  surahs: Surah[];
+  verses: string[][];
+  juz: [number, number][];
+  sajda: string[];
+}
+
+const cache = new Map<string, Promise<unknown>>();
+
+function load<T>(file: string): Promise<T> {
+  let p = cache.get(file);
+  if (!p) {
+    p = fetch(`./data/${file}`).then((r) => {
+      if (!r.ok) throw new Error(`Could not load ${file}`);
+      return r.json();
+    });
+    p.catch(() => cache.delete(file));
+    cache.set(file, p);
+  }
+  return p as Promise<T>;
+}
+
+export const loadQuran = () => load<Quran>('quran.json');
+export const loadTranslation = (lang: string) => load<string[][]>(`tr-${lang}.json`);
+export const loadTranslit = () => load<string[][]>('translit.json');
+
+export const TRANSLATIONS: { id: string; label: string }[] = [
+  { id: 'en', label: 'English' },
+  { id: 'fr', label: 'Français' },
+  { id: 'es', label: 'Español' },
+  { id: 'tr', label: 'Türkçe' },
+  { id: 'id', label: 'Bahasa Indonesia' },
+  { id: 'ur', label: 'اردو' },
+  { id: 'bn', label: 'বাংলা' },
+  { id: 'ru', label: 'Русский' },
+  { id: 'sv', label: 'Svenska' },
+  { id: 'zh', label: '中文' },
+];
+
+export const BASMALA = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
+export const hasBasmala = (surah: number) => surah !== 1 && surah !== 9;
+
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+export const arNum = (n: number) => String(n).replace(/\d/g, (d) => AR_DIGITS[+d]);
+
+// --- Search ---------------------------------------------------------------
+
+const MARKS = /[ؐ-ًؚ-ٟۖ-ۭـ]/g;
+
+function fold(s: string, dagger: string): string {
+  return s
+    .replace(/ٰ/g, dagger)
+    .replace(MARKS, '')
+    .replace(/[ٱأإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه');
+}
+
+export const normalizeArabic = (s: string) => fold(s, '').replace(/\s+/g, ' ').trim();
+
+let index: { a: string; b: string }[][] | null = null;
+
+export interface Hit {
+  s: number;
+  a: number;
+}
+
+// Uthmani spelling writes some long vowels as a small "dagger alef". Each ayah is indexed twice
+// (dagger alef dropped, and dagger alef as a full alef) so everyday spellings still find a match.
+export function searchArabic(q: Quran, query: string, limit = 60): Hit[] {
+  const needle = normalizeArabic(query);
+  if (needle.length < 2) return [];
+  if (!index) index = q.verses.map((vs) => vs.map((v) => ({ a: fold(v, ''), b: fold(v, 'ا') })));
+  const hits: Hit[] = [];
+  for (let s = 0; s < index.length && hits.length < limit; s++) {
+    for (let a = 0; a < index[s].length && hits.length < limit; a++) {
+      const e = index[s][a];
+      if (e.a.includes(needle) || e.b.includes(needle)) hits.push({ s: s + 1, a: a + 1 });
+    }
+  }
+  return hits;
+}
+
+export function searchTranslation(tr: string[][], query: string, limit = 60): Hit[] {
+  const needle = query.trim().toLowerCase();
+  if (needle.length < 3) return [];
+  const hits: Hit[] = [];
+  for (let s = 0; s < tr.length && hits.length < limit; s++) {
+    for (let a = 0; a < tr[s].length && hits.length < limit; a++) {
+      if (tr[s][a].toLowerCase().includes(needle)) hits.push({ s: s + 1, a: a + 1 });
+    }
+  }
+  return hits;
+}
+
+export function juzOf(q: Quran, s: number, a: number): number {
+  let j = 1;
+  for (let i = 0; i < q.juz.length; i++) {
+    const [js, ja] = q.juz[i];
+    if (s > js || (s === js && a >= ja)) j = i + 1;
+  }
+  return j;
+}

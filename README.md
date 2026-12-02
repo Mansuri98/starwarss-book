@@ -1,63 +1,55 @@
-# Star Wars Character Reference Book 🌌
+# Ebtihal · ابتهال
 
-## Project Overview 🚀
+A free Quran app to read, listen and memorize. Named after my mother, Ebtihal.
 
-This project is a React-based application that serves as a reference book for Star Wars characters, utilizing the GraphQL endpoint SWAPI for data retrieval. It aims to showcase a comprehensive list of characters across all Star Wars movies, featuring detailed information and interactive functionalities.
+## What it does
 
-### Description 📖
+- **Read** the full Quran (114 surahs, 6236 ayahs, Uthmani script, Hafs) ayah by ayah or as a flowing page.
+- **Listen** to 43 recitations (Alafasy, Al-Husary, Al-Minshawi, Abdul Basit, As-Sudais and many more), with the current ayah highlighted and followed on screen.
+- **Memorize** with a repeat mode: choose a range of ayahs, how many times each ayah repeats, how many times the whole range repeats, a pause after each ayah to recite it yourself, and the speed.
+- **Fonts**: four Quran fonts (Amiri Quran, Scheherazade, Lateef, Noto Naskh) and three heading styles (Ottoman Ruqaa, Kufi, Naskh). Text size is adjustable.
+- **Translations** in 10 languages plus transliteration. App interface in Arabic and English.
+- Search (surah names, Arabic text, translations, references like `2:255`), bookmarks, continue reading, juz index, light, paper and dark themes.
+- Works offline for reading once opened. Recitation audio streams and needs a connection.
 
-The goal is to implement a user-friendly interface that allows users to explore, filter, and favorite Star Wars characters. The application includes a table on the landing page displaying characters' details, server-side pagination, frontend-based filters, and a favorites feature for an enhanced user experience.
+## Run it
 
-## Features 🌟
+```bash
+npm install
+npm run dev        # develop
+npm run build      # production build in dist/
+npm run deploy     # publish dist/ to GitHub Pages
+```
 
-- **Characters Table**: Lists all characters with details such as name, height, weight, home planet, species, gender, and eye color.
-- **Pagination**: Cursor-based server-side pagination for efficient data browsing.
-- **Favorites**: Users can mark characters as favorites, with persistence in the browser.
-- **Filters**: Frontend filters for gender, eye color, species, and film. Supports multi-filtering for eye color and species.
-- **Favorites Only Mode**: Displays only characters marked as favorites, independent of pagination.
-- **Character Details Preview**: Access to a detailed preview of each character, including a list of movies they appear in. Implemented through a dedicated page or modal.
+## iPhone
 
-## Technologies and Libraries 🛠️
+Quick way: open the published site in Safari, tap Share, then "Add to Home Screen".
 
-- ![React](https://img.shields.io/badge/-React-61DAFB?logo=react&logoColor=white) For building the user interface.
-- ![TypeScript](https://img.shields.io/badge/-TypeScript-3178C6?logo=typescript&logoColor=white) Ensures type safety across the application.
-- ![Ant Design](https://img.shields.io/badge/-Ant%20Design-0170FE?logo=ant-design&logoColor=white) UI library for React components.
-- ![Apollo Client](https://img.shields.io/badge/-Apollo%20Client-311C87?logo=apollo-graphql&logoColor=white) For interacting with the GraphQL endpoint.
-- ![GraphQL Codegen](https://img.shields.io/badge/-GraphQL%20Codegen-E10098?logo=graphql&logoColor=white) Tooling for generating code based on GraphQL schemas and operations.
+App Store way (needs a Mac with Xcode and an Apple Developer account):
 
-## Getting Started 🏁
+```bash
+npm run ios        # builds the web app and syncs it into the Xcode project
+npx cap open ios   # opens ios/App in Xcode
+```
 
-### Prerequisites
+In Xcode choose your team under Signing, then run on a device or archive for TestFlight.
+The bundle id is `app.ebtihal.quran` (change it in `capacitor.config.json` and in Xcode if needed).
 
-- Node.js
-- npm
+## Project layout
 
-### Setup
+| Path | Purpose |
+| --- | --- |
+| `src/` | The app (React + TypeScript) |
+| `src/player.ts` | Recitation and repeat engine |
+| `src/reciters.ts` | Reciter list |
+| `public/data/` | Quran text, translations, transliteration (generated) |
+| `scripts/build-data.mjs` | Regenerates `public/data` (`npm run data`) |
+| `ios/` | Xcode project (Capacitor wrapper) |
+| `icon-options/` | App icon drafts |
 
-1. Clone the repository.
-2. Navigate to the project directory and install dependencies:  -> npm install
+## Credits
 
-## Available Scripts 📜
-
-### In the project directory, you can run
-
-npm start: Runs the app in development mode. Open <http://localhost:3000> to view it in your browser.
-
-npm test: Launches the test runner in the interactive watch mode.
-
-npm run build: Builds the app for production to the build folder.
-
-npm run eject: Note: this is a one-way operation. Once you eject, you can't go back!
-
-## Learn More 📚
-
-For more information on React, Apollo Client, Ant Design, and other technologies used, refer to their official documentation below:
-
-- [React documentation](https://reactjs.org/)
-- [Apollo Client](https://www.apollographql.com/docs/react/)
-- [Ant Design](https://ant.design/)
-- [GraphQL Codegen](https://www.graphql-code-generator.com/)
-
-## Deployment 🚀
-
-Refer to the [deployment section](https://facebook.github.io/create-react-app/docs/deployment) of the Create React App documentation for guidance on deploying the application.
+- Quran text and translations: [quran-json](https://github.com/risan/quran-json) (CC BY 4.0), Uthmani text from The Noble Quran Encyclopedia (quranenc.com), transliteration from Tanzil.net.
+- Juz and sajda data: [quran-meta](https://github.com/quran-center/quran-meta) (MIT).
+- Recitations: [everyayah.com](https://everyayah.com).
+- Fonts (SIL Open Font License): Amiri Quran, Scheherazade New, Lateef, Noto Naskh Arabic, Aref Ruqaa, Reem Kufi.

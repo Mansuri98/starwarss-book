@@ -1,52 +1,39 @@
 {
-  "name": "https://mansuri98.github.io/starwarss-book/",
-  "version": "0.1.0",
+  "name": "quran-app",
+  "version": "1.0.0",
   "private": true,
-  "dependencies": {
-    "@apollo/client": "^3.6.0",
-    "@testing-library/jest-dom": "^5.17.0",
-    "@testing-library/react": "^13.4.0",
-    "@testing-library/user-event": "^13.5.0",
-    "antd": "^5.14.1",
-    "apollo-link-rest": "^0.9.0",
-    "axios": "^1.6.7",
-    "graphql": "^16.3.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-scripts": "5.0.1",
-    "web-vitals": "^2.1.4"
-  },
+  "type": "module",
+  "homepage": "https://mansuri98.github.io/starwarss-book/",
   "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "data": "node scripts/build-data.mjs",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d build",
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "deploy": "gh-pages -d dist",
+    "ios": "npm run build && cap sync ios"
   },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+  "dependencies": {
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
+    "@fontsource/amiri-quran": "^5.3.0",
+    "@fontsource/aref-ruqaa": "^5.3.0",
+    "@fontsource/lateef": "^5.3.0",
+    "@fontsource/noto-naskh-arabic": "^5.3.0",
+    "@fontsource/reem-kufi": "^5.3.0",
+    "@fontsource/scheherazade-new": "^5.3.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@types/node": "^20.11.19",
-    "@types/react": "^18.2.56",
-    "@types/react-dom": "^18.0.0",
-    "gh-pages": "^6.1.1",
-    "typescript": "^4.7.4"
+    "@capacitor/cli": "^8.6.3",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.3.1",
+    "gh-pages": "^6.3.0",
+    "quran-json": "^3.1.2",
+    "quran-meta": "^7.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
   }
 }

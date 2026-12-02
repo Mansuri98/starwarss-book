@@ -1,0 +1,200 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  arNum,
+  loadTranslation,
+  normalizeArabic,
+  searchArabic,
+  searchTranslation,
+  type Hit,
+  type Quran,
+} from './data';
+import { library, settings, useStore } from './store';
+import { strings } from './i18n';
+import { go, type SheetState } from './App';
+import { GearIcon, SearchIcon, CloseIcon } from './icons';
+
+type Tab = 'surahs' | 'juz' | 'bookmarks';
+
+export default function Home({ quran, openSheet }: { quran: Quran; openSheet: (s: SheetState) => void }) {
+  const cfg = useStore(settings);
+  const lib = useStore(library);
+  const t = strings(cfg.lang);
+  const isAr = cfg.lang === 'ar';
+  const num = (n: number) => (isAr ? arNum(n) : String(n));
+  const [tab, setTab] = useState<Tab>('surahs');
+  const [query, setQuery] = useState('');
+  const [tr, setTr] = useState<string[][] | null>(null);
+
+  useEffect(() => {
+    setTr(null);
+    if (cfg.trLang) loadTranslation(cfg.trLang).then(setTr, () => undefined);
+  }, [cfg.trLang]);
+
+  const q = query.trim();
+  const surahHits = useMemo(() => {
+    if (!q) return quran.surahs;
+    const nq = normalizeArabic(q);
+    const lq = q.toLowerCase().replace(/[^a-z0-9]/g, '');
+    return quran.surahs.filter(
+      (s) =>
+        String(s.id) === q ||
+        (nq && normalizeArabic(s.name).includes(nq)) ||
+        (lq && s.en.toLowerCase().replace(/[^a-z0-9]/g, '').includes(lq)) ||
+        (lq.length > 2 && s.meaning.toLowerCase().includes(q.toLowerCase())),
+    );
+  }, [q, quran]);
+
+  const ayahHits: Hit[] = useMemo(() => {
+    if (q.length < 2) return [];
+    const m = q.match(/^(\d+)\s*[:.\s]\s*(\d+)$/);
+    if (m && +m[1] >= 1 && +m[1] <= 114 && +m[2] >= 1 && +m[2] <= quran.surahs[+m[1] - 1].n) {
+      return [{ s: +m[1], a: +m[2] }];
+    }
+    const arabic = /[؀-ۿ]/.test(q);
+    if (arabic) return searchArabic(quran, q);
+    return tr ? searchTranslation(tr, q) : [];
+  }, [q, quran, tr]);
+
+  const name = (s: number) => (isAr ? quran.surahs[s - 1].name : quran.surahs[s - 1].en);
+  const last = lib.last;
+
+  return (
+    <div className="screen">
+      <header className="home-head">
+        <div className="home-top">
+          <div>
+            <h1 className="brand">{isAr ? 'ابتهال' : 'Ebtihal'}</h1>
+            <p className="brand-sub">{isAr ? t.tagline : `ابتهال · ${t.tagline}`}</p>
+          </div>
+          <button className="icon-btn on-dark" onClick={() => openSheet({ kind: 'settings' })} aria-label={t.settings}>
+            <GearIcon />
+          </button>
+        </div>
+        <label className="search">
+          <SearchIcon />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t.search}
+            aria-label={t.search}
+            enterKeyHint="search"
+          />
+          {query && (
+            <button className="clear" onClick={() => setQuery('')} aria-label={t.close}>
+              <CloseIcon />
+            </button>
+          )}
+        </label>
+      </header>
+
+      <main className="home-body">
+        {!q && last && (
+          <button className="continue" onClick={() => go(last.s, last.a)}>
+            <span className="continue-label">{t.continue}</span>
+            <span className="continue-name">{name(last.s)}</span>
+            <span className="continue-ayah">
+              {t.ayah} {num(last.a)}
+            </span>
+          </button>
+        )}
+
+        {!q && (
+          <div className="tabs" role="tablist">
+            {(['surahs', 'juz', 'bookmarks'] as Tab[]).map((k) => (
+              <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
+                {t[k]}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {(q || tab === 'surahs') && (
+          <ul className="list">
+            {surahHits.map((s) => (
+              <li key={s.id}>
+                <button className="row" onClick={() => go(s.id, 1)}>
+                  <span className="badge">{num(s.id)}</span>
+                  <span className="row-main">
+                    <span className="row-title">{isAr ? s.name : s.en}</span>
+                    <span className="row-sub">
+                      {isAr ? '' : `${s.meaning} · `}
+                      {s.type === 'meccan' ? t.meccan : t.medinan} · {num(s.n)} {t.ayahs}
+                    </span>
+                  </span>
+                  <span className="row-ar">{isAr ? '' : s.name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {q && ayahHits.length > 0 && (
+          <>
+            <h2 className="section">{t.inVerses}</h2>
+            <ul className="list">
+              {ayahHits.map((h) => (
+                <li key={`${h.s}:${h.a}`}>
+                  <button className="row hit" onClick={() => go(h.s, h.a)}>
+                    <span className="hit-ref">
+                      {name(h.s)} · {num(h.a)}
+                    </span>
+                    <span className="hit-text" dir="rtl" lang="ar">
+                      {quran.verses[h.s - 1][h.a - 1]}
+                    </span>
+                    {tr && !/[؀-ۿ]/.test(q) && <span className="hit-tr">{tr[h.s - 1][h.a - 1]}</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {q && surahHits.length === 0 && ayahHits.length === 0 && <p className="empty">{t.noResults}</p>}
+
+        {!q && tab === 'juz' && (
+          <ul className="list">
+            {quran.juz.map(([s, a], i) => (
+              <li key={i}>
+                <button className="row" onClick={() => go(s, a)}>
+                  <span className="badge">{num(i + 1)}</span>
+                  <span className="row-main">
+                    <span className="row-title">
+                      {t.juzN} {num(i + 1)}
+                    </span>
+                    <span className="row-sub">
+                      {name(s)} · {t.ayah} {num(a)}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {!q && tab === 'bookmarks' &&
+          (lib.bookmarks.length === 0 ? (
+            <p className="empty">{t.noBookmarks}</p>
+          ) : (
+            <ul className="list">
+              {lib.bookmarks.map((b) => (
+                <li key={`${b.s}:${b.a}`}>
+                  <button className="row hit" onClick={() => go(b.s, b.a)}>
+                    <span className="hit-ref">
+                      {name(b.s)} · {num(b.a)}
+                    </span>
+                    <span className="hit-text" dir="rtl" lang="ar">
+                      {quran.verses[b.s - 1][b.a - 1]}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ))}
+
+        <footer className="credit">
+          <p>{t.dedication}</p>
+          <p>{t.about}</p>
+        </footer>
+      </main>
+    </div>
+  );
+}
