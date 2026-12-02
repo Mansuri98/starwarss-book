@@ -143,7 +143,7 @@ export default function Reader({ quran, surah, target, openSheet }: Props) {
           </div>
           <div className="surah-meta">
             {!isAr && `${info.en} · ${info.meaning} · `}
-            {info.type === 'meccan' ? t.meccan : t.medinan} · {num(info.n)} {t.ayahs}
+            {info.type === 'meccan' ? t.meccan : t.medinan} · {num(info.n)} {t.ayahs(info.n)}
           </div>
           {attempted.length > 0 && (
             <div className="mastery">

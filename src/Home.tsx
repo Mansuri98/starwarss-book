@@ -181,7 +181,7 @@ export default function Home({ quran, openSheet }: { quran: Quran; openSheet: (s
                     <span className="row-title">{isAr ? s.name : s.en}</span>
                     <span className="row-sub">
                       {isAr ? '' : `${s.meaning} · `}
-                      {s.type === 'meccan' ? t.meccan : t.medinan} · {num(s.n)} {t.ayahs}
+                      {s.type === 'meccan' ? t.meccan : t.medinan} · {num(s.n)} {t.ayahs(s.n)}
                     </span>
                   </span>
                   <span className="row-ar">{isAr ? '' : s.name}</span>
