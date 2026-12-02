@@ -896,3 +896,138 @@ input[type='range'] {
 .chips .chip {
   flex: 1 0 auto;
 }
+
+/* Recitation check */
+.recite-text {
+  font-family: var(--quran-font), serif;
+  font-size: 24px;
+  line-height: 2.2;
+  text-align: center;
+  max-height: 32dvh;
+  overflow-y: auto;
+  margin: 10px 0;
+  padding: 0 4px;
+}
+.recite-text.hidden-text {
+  filter: blur(9px);
+  user-select: none;
+}
+.notice {
+  background: var(--brand-soft);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin: 12px 0;
+  font-size: 15px;
+}
+.notice.bad {
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  background: transparent;
+}
+.center-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 0 6px;
+  text-align: center;
+}
+.center-block progress {
+  width: 100%;
+  height: 12px;
+  accent-color: #0f5c4a;
+}
+.rec-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #c0392b;
+  animation: pulse 1.1s ease-in-out infinite;
+}
+.btn.stop {
+  background: #a3271c;
+  border-color: #a3271c;
+}
+.score {
+  text-align: center;
+  border: 1.5px solid var(--gold);
+  border-radius: 18px;
+  padding: 12px;
+  margin: 8px 0 4px;
+}
+.score strong {
+  font-size: 34px;
+  color: var(--gold);
+  margin-inline-end: 8px;
+}
+.score.perfect {
+  background: var(--active);
+}
+.score p {
+  font-weight: 600;
+}
+.result-text {
+  font-family: var(--quran-font), serif;
+  font-size: 26px;
+  line-height: 2.9;
+  text-align: center;
+  margin: 6px 0;
+}
+.w {
+  position: relative;
+  display: inline-block;
+  line-height: 1.9;
+  padding: 0 6px;
+  border-radius: 10px;
+}
+.w small {
+  display: block;
+  font-family: var(--ui-font);
+  font-size: 12px;
+  line-height: 1.3;
+  padding-bottom: 4px;
+}
+.w-ok {
+  color: #17703f;
+}
+.w-bad {
+  color: #fff;
+  background: #b3261e;
+}
+.w-missed {
+  color: #b3261e;
+  border: 2px dashed #b3261e;
+}
+.w-unsure {
+  background: #f4d27a;
+  color: #3a2c16;
+}
+.w-none {
+  color: var(--muted);
+  opacity: 0.6;
+}
+:root[data-theme='dark'] .w-ok {
+  color: #7fd6a2;
+}
+:root[data-theme='dark'] .w-missed {
+  color: #ff9d91;
+  border-color: #ff9d91;
+}
+.w-end {
+  color: var(--gold);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0 14px;
+  font-size: 14px;
+}
+.legend .w {
+  line-height: 1.8;
+}
+.result .btn {
+  flex-direction: row;
+  gap: 8px;
+}

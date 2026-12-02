@@ -7,6 +7,7 @@ import Home from './Home';
 import Reader from './Reader';
 import PlayerBar from './PlayerBar';
 import { AyahSheet, MemorizeSheet, RecitersSheet, SettingsSheet } from './Sheets';
+import ReciteSheet from './ReciteSheet';
 
 export interface Route {
   surah: number | null;
@@ -31,6 +32,7 @@ export type SheetState =
   | { kind: 'reciters' }
   | { kind: 'memorize'; surah: number; from?: number; to?: number }
   | { kind: 'ayah'; surah: number; ayah: number }
+  | { kind: 'recite'; surah: number; from: number; to?: number }
   | null;
 
 export default function App() {
@@ -114,6 +116,9 @@ export default function App() {
       )}
       {sheet?.kind === 'ayah' && (
         <AyahSheet quran={quran} surah={sheet.surah} ayah={sheet.ayah} openSheet={setSheet} onClose={() => setSheet(null)} />
+      )}
+      {sheet?.kind === 'recite' && (
+        <ReciteSheet quran={quran} surah={sheet.surah} from={sheet.from} to={sheet.to} onClose={() => setSheet(null)} />
       )}
     </>
   );

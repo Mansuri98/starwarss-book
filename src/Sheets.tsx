@@ -5,9 +5,9 @@ import { strings } from './i18n';
 import { RECITERS } from './reciters';
 import { start } from './player';
 import type { SheetState } from './App';
-import { BookmarkIcon, CheckIcon, CloseIcon, CopyIcon, PlayIcon, RepeatIcon, SearchIcon } from './icons';
+import { BookmarkIcon, CheckIcon, CloseIcon, CopyIcon, MicIcon, PlayIcon, RepeatIcon, SearchIcon } from './icons';
 
-function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const t = strings(useStore(settings).lang);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -53,7 +53,7 @@ function Chips<T extends string | number>({
   );
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="field">
       <div className="field-label">{label}</div>
@@ -369,6 +369,10 @@ export function AyahSheet({
         >
           <RepeatIcon />
           {t.repeatThis}
+        </button>
+        <button className="action" onClick={() => openSheet({ kind: 'recite', surah, from: ayah })}>
+          <MicIcon />
+          {t.recite}
         </button>
         <button className="action" onClick={() => openSheet({ kind: 'memorize', surah, from: ayah })}>
           <RepeatIcon />

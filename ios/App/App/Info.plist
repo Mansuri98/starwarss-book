@@ -6,6 +6,8 @@
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Ebtihal listens to your recitation on this device to show which words to review. Your voice is never uploaded.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

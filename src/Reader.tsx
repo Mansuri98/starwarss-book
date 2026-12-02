@@ -4,7 +4,7 @@ import { library, setLastRead, settings, useStore } from './store';
 import { strings } from './i18n';
 import { player, start } from './player';
 import { go, type SheetState } from './App';
-import { BackIcon, BookmarkIcon, GearIcon, PlayIcon, RepeatIcon } from './icons';
+import { BackIcon, BookmarkIcon, GearIcon, MicIcon, PlayIcon, RepeatIcon } from './icons';
 
 interface Props {
   quran: Quran;
@@ -99,6 +99,9 @@ export default function Reader({ quran, surah, target, openSheet }: Props) {
             {t.juzN} {num(juzOf(quran, surah, visible))} · {t.ayah} {num(visible)}
           </span>
         </div>
+        <button className="icon-btn" onClick={() => openSheet({ kind: 'recite', surah, from: visible })} aria-label={t.recite}>
+          <MicIcon />
+        </button>
         <button className="icon-btn" onClick={() => openSheet({ kind: 'memorize', surah })} aria-label={t.memorize}>
           <RepeatIcon />
         </button>
