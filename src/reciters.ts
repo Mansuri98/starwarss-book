@@ -50,6 +50,9 @@ export const RECITERS: Reciter[] = [
   { id: 'Sahl_Yassin_128kbps', ar: 'سهل ياسين', en: 'Sahl Yassin' },
   { id: 'Nabil_Rifa3i_48kbps', ar: 'نبيل الرفاعي', en: 'Nabil Ar-Rifai' },
   { id: 'aziz_alili_128kbps', ar: 'عزيز عليلي', en: 'Aziz Alili' },
+  { id: 'Muhammad_AbdulKareem_128kbps', ar: 'محمد عبد الكريم', en: 'Muhammad Abdul Kareem' },
+  { id: 'Parhizgar_48kbps', ar: 'شهريار پرهيزگار', en: 'Shahriar Parhizgar' },
+  { id: 'Karim_Mansoori_40kbps', ar: 'كريم منصوري', en: 'Karim Mansoori' },
 ];
 
 const pad = (n: number) => String(n).padStart(3, '0');

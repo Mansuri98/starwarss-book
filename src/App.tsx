@@ -63,14 +63,23 @@ export default function App() {
     const root = document.documentElement;
     root.lang = cfg.lang;
     root.dir = cfg.lang === 'ar' ? 'rtl' : 'ltr';
-    root.dataset.theme = cfg.theme;
+    const dark = window.matchMedia('(prefers-color-scheme: dark)');
+    const theme = cfg.theme === 'auto' ? (dark.matches ? 'dark' : 'light') : cfg.theme;
+    root.dataset.theme = theme;
     const font = FONTS.find((f) => f.id === cfg.font) ?? FONTS[0];
     const title = TITLE_FONTS.find((f) => f.id === cfg.titleFont) ?? TITLE_FONTS[0];
     root.style.setProperty('--quran-font', font.family);
     root.style.setProperty('--title-font', title.family);
     root.style.setProperty('--quran-size', `${cfg.fontSize}px`);
     const colors = { light: '#0f5c4a', sepia: '#6b4f2a', dark: '#10201c' };
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', colors[cfg.theme]);
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', colors[theme]);
+    if (cfg.theme !== 'auto') return;
+    // Follow the phone when it switches between light and dark.
+    const onChange = () => {
+      root.dataset.theme = dark.matches ? 'dark' : 'light';
+    };
+    dark.addEventListener('change', onChange);
+    return () => dark.removeEventListener('change', onChange);
   }, [cfg.lang, cfg.theme, cfg.font, cfg.titleFont, cfg.fontSize]);
 
   const lang = cfg.lang;

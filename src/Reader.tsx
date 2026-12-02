@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { BASMALA, arNum, hasBasmala, juzOf, loadTranslation, loadTranslit, type Quran } from './data';
-import { library, setLastRead, settings, useStore } from './store';
+import { countOpen, library, setLastRead, settings, useStore } from './store';
+import { audioState, cancelDownload, downloadSurah, isSurahSaved, removeSurah } from './audioCache';
 import { strings } from './i18n';
 import { player, start } from './player';
 import { go, type SheetState } from './App';
-import { BackIcon, BookmarkIcon, GearIcon, MicIcon, PlayIcon, RepeatIcon } from './icons';
+import { BackIcon, BookmarkIcon, CheckIcon, DownloadIcon, GearIcon, MicIcon, PlayIcon, RepeatIcon } from './icons';
 
 interface Props {
   quran: Quran;
@@ -26,6 +27,20 @@ export default function Reader({ quran, surah, target, openSheet }: Props) {
   const [translit, setTranslit] = useState<string[][] | null>(null);
   const [visible, setVisible] = useState(Math.min(target, info.n));
   const body = useRef<HTMLDivElement>(null);
+  const audio = useStore(audioState);
+  const [offlineFailed, setOfflineFailed] = useState(false);
+
+  useEffect(() => {
+    countOpen(surah);
+  }, [surah]);
+
+  // When the recitation rolls over into the next surah, turn the page with it.
+  const playingHere = useRef(false);
+  useEffect(() => {
+    if (!ps.active) playingHere.current = false;
+    else if (ps.surah === surah) playingHere.current = true;
+    else if (playingHere.current && ps.surah === surah + 1 && !ps.memorize) go(ps.surah, 1);
+  }, [ps.active, ps.surah, ps.memorize, surah]);
 
   useEffect(() => {
     setTr(null);
@@ -84,7 +99,16 @@ export default function Reader({ quran, surah, target, openSheet }: Props) {
 
   const marked = new Set(lib.bookmarks.filter((b) => b.s === surah).map((b) => b.a));
   const sajda = new Set(quran.sajda.filter((x) => x.startsWith(`${surah}:`)).map((x) => +x.split(':')[1]));
-  const open = (a: number) => openSheet({ kind: 'ayah', surah, ayah: a });
+  const juzStart = new Map<number, number>();
+  quran.juz.forEach(([s, a], i) => s === surah && juzStart.set(a, i + 1));
+  const attempted = Object.keys(lib.scores).filter((k) => k.startsWith(`${surah}:`));
+  const mastered = attempted.filter((k) => lib.scores[k].last === 100).length;
+  const saved = audio.version >= 0 && isSurahSaved(cfg.reciter, surah, info.n);
+  const saving = audio.busy === `${cfg.reciter}/${surah}`;
+  const open = (a: number) => {
+    if (!cfg.hintSeen) settings.set({ hintSeen: true });
+    openSheet({ kind: 'ayah', surah, ayah: a });
+  };
   const end = (a: number) => ` ۝${arNum(a)}`;
 
   return (
@@ -119,7 +143,58 @@ export default function Reader({ quran, surah, target, openSheet }: Props) {
             {!isAr && `${info.en} · ${info.meaning} · `}
             {info.type === 'meccan' ? t.meccan : t.medinan} · {num(info.n)} {t.ayahs}
           </div>
+          {attempted.length > 0 && (
+            <div className="mastery">
+              <progress value={mastered} max={info.n} aria-label={t.memorized} />
+              <span>
+                {t.memorized} {num(mastered)}/{num(info.n)} {t.ofAyahs}
+              </span>
+            </div>
+          )}
+          <div className="offline">
+            {saving ? (
+              <button className="link-btn" onClick={cancelDownload}>
+                {t.savingOffline} {num(Math.round(audio.progress * 100))}% · {t.cancel}
+              </button>
+            ) : saved ? (
+              <>
+                <span className="offline-ok">
+                  <CheckIcon />
+                  {t.savedOffline}
+                </span>
+                <button className="link-btn" onClick={() => removeSurah(cfg.reciter, surah, info.n)}>
+                  {t.remove}
+                </button>
+              </>
+            ) : (
+              <button
+                className="link-btn"
+                disabled={!!audio.busy}
+                onClick={async () => {
+                  setOfflineFailed(false);
+                  const ok = await downloadSurah(cfg.reciter, surah, info.n);
+                  if (!ok && !isSurahSaved(cfg.reciter, surah, info.n)) setOfflineFailed(true);
+                }}
+              >
+                <DownloadIcon />
+                {t.saveOffline}
+              </button>
+            )}
+            {offlineFailed && !saving && (
+              <p className="offline-bad" role="alert">
+                {t.offlineFailed}
+              </p>
+            )}
+          </div>
         </div>
+        {!cfg.hintSeen && (
+          <div className="notice hint-box">
+            <span>{t.tapHint}</span>
+            <button className="link-btn" onClick={() => settings.set({ hintSeen: true })}>
+              {t.gotIt}
+            </button>
+          </div>
+        )}
         {hasBasmala(surah) && (
           <div className={`basmala${activeAyah === 0 ? ' active' : ''}`} lang="ar" dir="rtl">
             {BASMALA}
@@ -154,6 +229,11 @@ export default function Reader({ quran, surah, target, openSheet }: Props) {
                       <span className="ayah-no">
                         {num(surah)}:{num(a)}
                       </span>
+                      {juzStart.has(a) && (
+                        <span className="tag strong">
+                          {t.juzN} {num(juzStart.get(a)!)}
+                        </span>
+                      )}
                       {sajda.has(a) && <span className="tag">{t.sajda}</span>}
                       {marked.has(a) && (
                         <span className="mark">

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { arNum, type Quran } from './data';
-import { settings, useStore } from './store';
+import { recordScores, settings, useStore } from './store';
 import { strings } from './i18n';
-import { player, start, stop as stopPlayer } from './player';
+import { keepAwake, player, start, stop as stopPlayer } from './player';
 import { Sheet, Field } from './Sheets';
 import { MicIcon, PlayIcon, RepeatIcon } from './icons';
 import type { CheckResult, Recording } from './asr';
@@ -69,6 +69,7 @@ export default function ReciteSheet({
     setPhase({ k: 'downloading', p: 0 });
     try {
       const asr = await import('./asr');
+      navigator.storage?.persist?.().catch(() => undefined); // ask the browser not to evict the model
       await asr.prepareModel((p) => setPhase({ k: 'downloading', p }));
       setPhase({ k: 'idle' });
     } catch {
@@ -84,7 +85,9 @@ export default function ReciteSheet({
     try {
       const asr = await import('./asr');
       const pcm = await r.stop();
+      keepAwake(false);
       const result = await asr.checkRecitation(pcm, verses.slice(from - 1, to));
+      if (result.attempt) recordScores(surah, perAyah(result, verses.slice(from - 1, to), from));
       setPhase(result.silent ? { k: 'error', msg: t.noSpeech, back: 'idle' } : { k: 'result', r: result });
     } catch {
       setPhase({ k: 'error', msg: t.checkError, back: 'idle' });
@@ -98,6 +101,7 @@ export default function ReciteSheet({
       rec.current = await asr.startRecording();
       setSeconds(0);
       setPhase({ k: 'recording' });
+      keepAwake(true);
     } catch {
       setPhase({ k: 'error', msg: t.micError, back: 'idle' });
     }
@@ -231,6 +235,15 @@ export default function ReciteSheet({
           from={from}
           verses={verses.slice(from - 1, to)}
           onRetry={() => setPhase({ k: 'idle' })}
+          onNext={
+            to < info.n
+              ? () => {
+                  setFrom(to + 1);
+                  setTo(to + 1);
+                  setPhase({ k: 'idle' });
+                }
+              : undefined
+          }
           onListen={() => {
             start({ surah, from, to, memorize: true });
             onClose();
@@ -245,18 +258,37 @@ export default function ReciteSheet({
   );
 }
 
+/** Share of correctly recited words for each ayah that was at least started. */
+function perAyah(result: CheckResult, verses: string[], from: number): { ayah: number; percent: number }[] {
+  const out: { ayah: number; percent: number }[] = [];
+  let offset = 0;
+  verses.forEach((v, i) => {
+    const count = v.split(/\s+/).filter(Boolean).length;
+    const words = result.attempt!.words.filter(
+      (w) => w.expectedIndex != null && w.expectedIndex >= offset && w.expectedIndex < offset + count,
+    );
+    offset += count;
+    if (words.length === 0 || words.every((w) => w.operation === 'unattempted')) return;
+    const ok = words.filter((w) => w.judgment === 'correct' && w.operation !== 'omission').length;
+    out.push({ ayah: from + i, percent: Math.round((ok / count) * 100) });
+  });
+  return out;
+}
+
 function Result({
   result,
   from,
   verses,
   onRetry,
   onListen,
+  onNext,
 }: {
   result: CheckResult;
   from: number;
   verses: string[];
   onRetry: () => void;
   onListen: () => void;
+  onNext?: () => void;
 }) {
   const cfg = useStore(settings);
   const t = strings(cfg.lang);
@@ -337,11 +369,16 @@ function Result({
           <PlayIcon />
           {t.listenCorrect}
         </button>
-        <button className="btn primary" onClick={onRetry}>
+        <button className={`btn${onNext && perfect ? '' : ' primary'}`} onClick={onRetry}>
           <RepeatIcon />
           {t.tryAgain}
         </button>
       </div>
+      {onNext && (
+        <button className={`btn big${perfect ? ' primary' : ''}`} onClick={onNext}>
+          {t.nextAyah}
+        </button>
+      )}
     </div>
   );
 }

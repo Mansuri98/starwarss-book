@@ -1,6 +1,7 @@
 import { Store, settings } from './store';
 import { ayahUrl, findReciter } from './reciters';
 import { hasBasmala } from './data';
+import { isSaved, savedUrl } from './audioCache';
 
 export type Status = 'idle' | 'loading' | 'playing' | 'paused' | 'gap';
 
@@ -15,6 +16,7 @@ export interface PlayerState {
   ayahCount: number; // which repetition of the current ayah (1 based)
   rangeCount: number; // which round of the range (1 based)
   error: boolean;
+  sleepAt: number; // time when playback should stop by itself, 0 when no timer is set
 }
 
 export const player = new Store<PlayerState>({
@@ -28,6 +30,7 @@ export const player = new Store<PlayerState>({
   ayahCount: 1,
   rangeCount: 1,
   error: false,
+  sleepAt: 0,
 });
 
 // Filled in by the app once the Quran data is loaded.
@@ -52,11 +55,11 @@ function urlFor(surah: number, ayah: number) {
   return ayah === 0 ? ayahUrl(r, 1, 1) : ayahUrl(r, surah, ayah);
 }
 
-function load(surah: number, ayah: number) {
-  clearTimeout(gapTimer);
-  pendingAdvance = false;
-  player.set({ surah, ayah, status: 'loading', error: false, active: true });
-  audio.src = urlFor(surah, ayah);
+let loadToken = 0;
+let objectUrl: string | null = null;
+
+function begin(src: string) {
+  audio.src = src;
   audio.playbackRate = settings.get().rate;
   audio.play().catch((e: unknown) => {
     // AbortError happens when a new ayah is requested before this one started. That is fine.
@@ -64,9 +67,40 @@ function load(surah: number, ayah: number) {
       player.set({ status: 'paused', error: true });
     }
   });
+}
+
+function load(surah: number, ayah: number) {
+  clearTimeout(gapTimer);
+  pendingAdvance = false;
+  if (sleepDue()) {
+    stop();
+    return;
+  }
+  player.set({ surah, ayah, status: 'loading', error: false, active: true });
+  const token = ++loadToken;
+  const reciter = settings.get().reciter;
+  const [s, a] = ayah === 0 ? [1, 1] : [surah, ayah];
+  if (objectUrl) {
+    URL.revokeObjectURL(objectUrl);
+    objectUrl = null;
+  }
+  if (isSaved(reciter, s, a)) {
+    // Saved on the device: play the local copy, fall back to the network if it cannot be read.
+    savedUrl(reciter, s, a).then((local) => {
+      if (token !== loadToken) {
+        if (local) URL.revokeObjectURL(local);
+        return;
+      }
+      objectUrl = local;
+      begin(local ?? urlFor(surah, ayah));
+    });
+  } else {
+    begin(urlFor(surah, ayah));
+    const nxt = peekNext();
+    if (nxt && !isSaved(reciter, nxt[0], nxt[1])) preloader.src = urlFor(nxt[0], nxt[1]);
+  }
   updateMediaSession();
-  const nxt = peekNext();
-  if (nxt) preloader.src = urlFor(nxt[0], nxt[1]);
+  keepAwake(true);
 }
 
 // What plays after the current ayah finishes, ignoring ayah repeats.
@@ -114,15 +148,52 @@ export function toggle() {
 export function stop() {
   clearTimeout(gapTimer);
   pendingAdvance = false;
+  loadToken++;
   audio.pause();
   audio.removeAttribute('src');
-  player.set({ active: false, status: 'idle', error: false, memorize: false });
+  player.set({ active: false, status: 'idle', error: false, memorize: false, sleepAt: 0 });
+  keepAwake(false);
 }
+
+// --- Sleep timer and screen wake lock -----------------------------------------
+
+const sleepDue = () => {
+  const at = player.get().sleepAt;
+  return at > 0 && Date.now() >= at;
+};
+
+/** Stops playback after the given number of minutes. 0 clears the timer. */
+export function setSleep(minutes: number) {
+  player.set({ sleepAt: minutes > 0 ? Date.now() + minutes * 60000 : 0 });
+}
+
+let wakeLock: { release(): Promise<void> } | null = null;
+export async function keepAwake(on: boolean) {
+  try {
+    if (on && !wakeLock && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+      wakeLock = await (navigator as any).wakeLock.request('screen');
+    } else if (!on && wakeLock) {
+      const w = wakeLock;
+      wakeLock = null;
+      await w.release();
+    }
+  } catch {
+    wakeLock = null;
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  // The lock is dropped when the app goes to the background. Take it again on return.
+  if (document.visibilityState === 'visible' && player.get().active) {
+    wakeLock = null;
+    keepAwake(true);
+  }
+});
 
 export function skip(delta: 1 | -1) {
   const st = player.get();
   if (!st.active) return;
-  let a = Math.max(st.ayah, 1) + delta;
+  // From the basmala, forward goes to the first ayah of the range.
+  let a = st.ayah === 0 ? (delta === 1 ? st.from : 1) : st.ayah + delta;
   if (st.memorize) {
     if (a > st.to) a = st.from;
     if (a < st.from) a = st.to;

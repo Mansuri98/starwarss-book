@@ -57,6 +57,17 @@ export default function Home({ quran, openSheet }: { quran: Quran; openSheet: (s
 
   const name = (s: number) => (isAr ? quran.surahs[s - 1].name : quran.surahs[s - 1].en);
   const last = lib.last;
+  // The app learns from use: surahs opened often, and ayahs that went wrong in recitation checks.
+  const frequent = Object.entries(lib.opens)
+    .filter(([s, n]) => n >= 3 && +s !== last?.s)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([s]) => +s);
+  const review = Object.entries(lib.scores)
+    .filter(([, v]) => v.last < 100)
+    .sort((a, b) => a[1].last - b[1].last || a[1].t - b[1].t)
+    .slice(0, 5)
+    .map(([k, v]) => ({ s: +k.split(':')[0], a: +k.split(':')[1], percent: v.last }));
 
   return (
     <div className="screen">
@@ -96,6 +107,44 @@ export default function Home({ quran, openSheet }: { quran: Quran; openSheet: (s
               {t.ayah} {num(last.a)}
             </span>
           </button>
+        )}
+
+        {!q && frequent.length > 0 && (
+          <section className="quick">
+            <h2 className="section">{t.frequent}</h2>
+            <div className="chips">
+              {frequent.map((s) => (
+                <button key={s} className="chip surah-chip" onClick={() => go(s, 1)}>
+                  {name(s)}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {!q && review.length > 0 && (
+          <section className="quick">
+            <h2 className="section">
+              {t.review} <small>· {t.reviewHint}</small>
+            </h2>
+            <ul className="list">
+              {review.map((r) => (
+                <li key={`${r.s}:${r.a}`}>
+                  <button className="row" onClick={() => openSheet({ kind: 'recite', surah: r.s, from: r.a })}>
+                    <span className="badge small">{num(r.percent)}%</span>
+                    <span className="row-main">
+                      <span className="row-sub">
+                        {name(r.s)} · {t.ayah} {num(r.a)}
+                      </span>
+                      <span className="hit-text one" dir="rtl" lang="ar">
+                        {quran.verses[r.s - 1][r.a - 1]}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
 
         {!q && (

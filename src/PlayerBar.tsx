@@ -1,10 +1,10 @@
 import { arNum, type Quran } from './data';
 import { settings, useStore } from './store';
 import { strings } from './i18n';
-import { player, skip, stop, toggle } from './player';
+import { player, setSleep, skip, stop, toggle } from './player';
 import { findReciter } from './reciters';
 import { go, type SheetState } from './App';
-import { CloseIcon, NextIcon, PauseIcon, PlayIcon, RepeatIcon } from './icons';
+import { CloseIcon, NextIcon, PauseIcon, PlayIcon, RepeatIcon, TimerIcon } from './icons';
 
 export default function PlayerBar({ quran, openSheet }: { quran: Quran; openSheet: (s: SheetState) => void }) {
   const ps = useStore(player);
@@ -35,6 +35,22 @@ export default function PlayerBar({ quran, openSheet }: { quran: Quran; openShee
           <span className={ps.status === 'gap' ? 'turn' : ''} aria-live="polite">
             {status}
           </span>
+        </button>
+        <button
+          className={`chip-btn timer${ps.sleepAt ? ' on' : ''}`}
+          onClick={() => {
+            // Cycles: off, 15, 30, 60 minutes.
+            const left = ps.sleepAt ? (ps.sleepAt - Date.now()) / 60000 : 0;
+            setSleep(left <= 0 ? 15 : left <= 15 ? 30 : left <= 30 ? 60 : 0);
+          }}
+          aria-label={`${t.sleep}: ${ps.sleepAt ? `${Math.max(1, Math.round((ps.sleepAt - Date.now()) / 60000))} ${t.min}` : t.sleepOff}`}
+        >
+          <TimerIcon />
+          {ps.sleepAt > 0 && (
+            <span>
+              {num(Math.max(1, Math.round((ps.sleepAt - Date.now()) / 60000)))} {t.min}
+            </span>
+          )}
         </button>
         <button className="icon-btn" onClick={stop} aria-label={t.stop}>
           <CloseIcon />

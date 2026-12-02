@@ -1031,3 +1031,131 @@ input[type='range'] {
   flex-direction: row;
   gap: 8px;
 }
+
+/* Progress, offline audio and learned shortcuts */
+.mastery {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.mastery progress {
+  width: 110px;
+  height: 8px;
+  accent-color: #17703f;
+}
+.offline {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  font-size: 14px;
+}
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  color: var(--gold);
+  font-weight: 600;
+  font-size: 14px;
+  text-align: center;
+}
+.link-btn:disabled {
+  opacity: 0.5;
+}
+.link-btn svg,
+.offline-ok svg {
+  width: 18px;
+  height: 18px;
+}
+.offline-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #17703f;
+}
+:root[data-theme='dark'] .offline-ok {
+  color: #7fd6a2;
+}
+.offline-bad {
+  width: 100%;
+  color: var(--danger);
+}
+.hint-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hint-box span {
+  flex: 1;
+}
+.quick {
+  margin-bottom: 14px;
+}
+.quick .section {
+  margin-top: 4px;
+}
+.quick .section small {
+  font-weight: 400;
+}
+.surah-chip {
+  font-family: var(--title-font), var(--quran-font), serif;
+  font-weight: 400;
+  font-size: 20px;
+}
+[lang='en'] .surah-chip {
+  font-family: var(--ui-font);
+  font-size: 16px;
+  font-weight: 600;
+}
+.badge.small {
+  width: 52px;
+  font-size: 13px;
+}
+.hit-text.one {
+  -webkit-line-clamp: 1;
+  font-size: 20px;
+}
+.reciter-row {
+  display: flex;
+  align-items: center;
+}
+.reciter-row .row {
+  flex: 1;
+  min-width: 0;
+}
+.star {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  opacity: 0.55;
+}
+.star.on {
+  color: var(--gold);
+  opacity: 1;
+}
+.chip-btn.timer {
+  gap: 6px;
+  min-width: 46px;
+  padding: 0 10px;
+  border: 0;
+  font-size: 13px;
+}
+.chip-btn.timer.on {
+  background: var(--brand-soft);
+  color: var(--ink);
+}
+.result .btn.big {
+  margin-top: 10px;
+}

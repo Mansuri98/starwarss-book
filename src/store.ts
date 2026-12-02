@@ -37,7 +37,7 @@ export function useStore<T extends object>(store: Store<T>): T {
   return useSyncExternalStore(store.subscribe, store.get);
 }
 
-export type Theme = 'light' | 'sepia' | 'dark';
+export type Theme = 'auto' | 'light' | 'sepia' | 'dark';
 export type Lang = 'ar' | 'en';
 
 export interface Settings {
@@ -55,6 +55,8 @@ export interface Settings {
   rangeRepeat: number; // 0 means endless
   gap: number; // seconds of silence after each ayah, -1 means as long as the ayah
   autoNext: boolean;
+  favReciters: string[];
+  hintSeen: boolean;
 }
 
 const browserArabic = typeof navigator !== 'undefined' && /^ar/i.test(navigator.language || '');
@@ -62,7 +64,7 @@ const browserArabic = typeof navigator !== 'undefined' && /^ar/i.test(navigator.
 export const settings = new Store<Settings>(
   {
     lang: browserArabic ? 'ar' : 'en',
-    theme: 'light',
+    theme: 'auto',
     fontSize: 30,
     font: 'amiri',
     titleFont: 'ruqaa',
@@ -75,6 +77,8 @@ export const settings = new Store<Settings>(
     rangeRepeat: 1,
     gap: 0,
     autoNext: true,
+    favReciters: [],
+    hintSeen: false,
   },
   'ebtihal.settings',
 );
@@ -85,12 +89,43 @@ export interface Bookmark {
   t: number;
 }
 
+/** Result of the latest recitation checks for one ayah. Key is "surah:ayah". */
+export interface AyahScore {
+  last: number; // percent of words correct in the latest attempt
+  best: number;
+  n: number; // number of attempts
+  t: number; // time of the latest attempt
+}
+
 export interface Library {
   bookmarks: Bookmark[];
   last: { s: number; a: number } | null;
+  scores: Record<string, AyahScore>;
+  opens: Record<string, number>; // how often each surah was opened
 }
 
-export const library = new Store<Library>({ bookmarks: [], last: null }, 'ebtihal.library');
+export const library = new Store<Library>({ bookmarks: [], last: null, scores: {}, opens: {} }, 'ebtihal.library');
+
+export function recordScores(surah: number, results: { ayah: number; percent: number }[]) {
+  const scores = { ...library.get().scores };
+  for (const r of results) {
+    const key = `${surah}:${r.ayah}`;
+    const old = scores[key];
+    scores[key] = { last: r.percent, best: Math.max(old?.best ?? 0, r.percent), n: (old?.n ?? 0) + 1, t: Date.now() };
+  }
+  library.set({ scores });
+}
+
+export function countOpen(surah: number) {
+  const opens = { ...library.get().opens };
+  opens[surah] = (opens[surah] ?? 0) + 1;
+  library.set({ opens });
+}
+
+export function toggleFavReciter(id: string) {
+  const fav = settings.get().favReciters;
+  settings.set({ favReciters: fav.includes(id) ? fav.filter((x) => x !== id) : [...fav, id] });
+}
 
 export function toggleBookmark(s: number, a: number) {
   const { bookmarks } = library.get();

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { BASMALA, TRANSLATIONS, arNum, normalizeArabic, type Quran } from './data';
-import { FONTS, TITLE_FONTS, library, settings, toggleBookmark, useStore, type Theme } from './store';
+import { FONTS, TITLE_FONTS, library, settings, toggleBookmark, toggleFavReciter, useStore, type Theme } from './store';
 import { strings } from './i18n';
 import { RECITERS } from './reciters';
 import { start } from './player';
 import type { SheetState } from './App';
-import { BookmarkIcon, CheckIcon, CloseIcon, CopyIcon, MicIcon, PlayIcon, RepeatIcon, SearchIcon } from './icons';
+import { BookmarkIcon, CheckIcon, CloseIcon, CopyIcon, MicIcon, PlayIcon, RepeatIcon, SearchIcon, ShareIcon, StarIcon } from './icons';
 
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const t = strings(useStore(settings).lang);
@@ -111,6 +111,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           value={cfg.theme}
           onChange={(theme) => settings.set({ theme })}
           options={[
+            { value: 'auto', label: t.themeAuto },
             { value: 'light', label: t.light },
             { value: 'sepia', label: t.sepia },
             { value: 'dark', label: t.dark },
@@ -168,9 +169,12 @@ export function RecitersSheet({ onClose }: { onClose: () => void }) {
   const list = useMemo(() => {
     const nq = normalizeArabic(q);
     const lq = q.trim().toLowerCase();
-    if (!lq) return RECITERS;
-    return RECITERS.filter((r) => r.en.toLowerCase().includes(lq) || (nq && normalizeArabic(r.ar).includes(nq)));
-  }, [q]);
+    // Favorites first, then the usual order.
+    const fav = new Set(cfg.favReciters);
+    const ordered = [...RECITERS.filter((r) => fav.has(r.id)), ...RECITERS.filter((r) => !fav.has(r.id))];
+    if (!lq) return ordered;
+    return ordered.filter((r) => r.en.toLowerCase().includes(lq) || (nq && normalizeArabic(r.ar).includes(nq)));
+  }, [q, cfg.favReciters]);
   return (
     <Sheet title={t.reciters} onClose={onClose}>
       <label className="search in-sheet">
@@ -179,7 +183,15 @@ export function RecitersSheet({ onClose }: { onClose: () => void }) {
       </label>
       <ul className="list">
         {list.map((r) => (
-          <li key={r.id}>
+          <li key={r.id} className="reciter-row">
+            <button
+              className={`star${cfg.favReciters.includes(r.id) ? ' on' : ''}`}
+              aria-pressed={cfg.favReciters.includes(r.id)}
+              aria-label={`${t.favorite}: ${isAr ? r.ar : r.en}`}
+              onClick={() => toggleFavReciter(r.id)}
+            >
+              <StarIcon filled={cfg.favReciters.includes(r.id)} />
+            </button>
             <button
               className={`row${cfg.reciter === r.id ? ' selected' : ''}`}
               onClick={() => {
@@ -388,6 +400,18 @@ export function AyahSheet({
           <BookmarkIcon filled={marked} />
           {marked ? t.removeBookmark : t.addBookmark}
         </button>
+        {typeof navigator.share === 'function' && (
+          <button
+            className="action"
+            onClick={() => {
+              navigator.share({ text: `${text}\n[${info.name}: ${ayah}]` }).catch(() => undefined);
+              onClose();
+            }}
+          >
+            <ShareIcon />
+            {t.share}
+          </button>
+        )}
         <button className="action" onClick={copy}>
           {copied ? <CheckIcon /> : <CopyIcon />}
           {copied ? t.copied : t.copy}
