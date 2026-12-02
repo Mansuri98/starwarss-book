@@ -5,6 +5,7 @@ import { strings } from './i18n';
 import { configurePlayer } from './player';
 import Home from './Home';
 import Reader from './Reader';
+import Learn from './Learn';
 import PlayerBar from './PlayerBar';
 import { AyahSheet, MemorizeSheet, RecitersSheet, SettingsSheet } from './Sheets';
 import ReciteSheet from './ReciteSheet';
@@ -12,6 +13,7 @@ import ReciteSheet from './ReciteSheet';
 export interface Route {
   surah: number | null;
   ayah: number;
+  learn?: boolean;
 }
 
 function parseRoute(): Route {
@@ -20,7 +22,7 @@ function parseRoute(): Route {
     const surah = Math.min(114, Math.max(1, +m[1]));
     return { surah, ayah: m[2] ? Math.max(1, +m[2]) : 1 };
   }
-  return { surah: null, ayah: 1 };
+  return { surah: null, ayah: 1, learn: location.hash.startsWith('#/learn') };
 }
 
 export function go(surah: number | null, ayah = 1) {
@@ -114,6 +116,8 @@ export default function App() {
     <>
       {route.surah ? (
         <Reader key={route.surah} quran={quran} surah={route.surah} target={route.ayah} openSheet={setSheet} />
+      ) : route.learn ? (
+        <Learn quran={quran} />
       ) : (
         <Home quran={quran} openSheet={setSheet} />
       )}

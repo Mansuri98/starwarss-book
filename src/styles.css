@@ -1195,3 +1195,138 @@ input[type='range'] {
   color: var(--gold-ink);
   text-align: center;
 }
+
+/* Tajweed guide */
+.learn-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--brand-soft);
+  color: var(--ink);
+  text-decoration: none;
+  border-inline-start: 5px solid var(--gold);
+}
+.learn-card strong {
+  font-size: 17px;
+}
+.learn-card span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.chapter {
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.chapter summary {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.chapter summary::-webkit-details-marker {
+  display: none;
+}
+.chapter summary::after {
+  content: '+';
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--gold-ink);
+}
+.chapter[open] summary::after {
+  content: '−';
+}
+.chapter-intro {
+  padding: 0 16px 8px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.8;
+}
+.rule {
+  padding: 12px 16px 6px;
+  border-top: 1px solid var(--line);
+}
+.rule h3 {
+  font-size: 17px;
+  color: var(--gold-ink);
+  margin: 0 0 4px;
+}
+.rule p {
+  font-size: 16px;
+  line-height: 1.9;
+  margin: 0 0 8px;
+}
+.examples {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.example {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-radius: 12px;
+}
+.example.active {
+  background: var(--active);
+}
+.ex-play {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--brand-soft);
+  color: var(--gold-ink);
+}
+.ex-play svg {
+  width: 20px;
+  height: 20px;
+}
+.ex-stop {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: currentColor;
+}
+.ex-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: start;
+  min-width: 0;
+}
+.ex-text {
+  font-family: var(--quran-font), serif;
+  font-size: 24px;
+  line-height: 2.4;
+}
+.ex-ref {
+  font-size: 13px;
+  color: var(--muted);
+}
+.ex-ref em {
+  font-style: normal;
+  margin-inline-start: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--ink);
+}
+.ex-bad {
+  font-size: 13px;
+  color: var(--danger);
+}

@@ -121,6 +121,12 @@ export default function Home({ quran, openSheet }: { quran: Quran; openSheet: (s
             </span>
           </button>
         )}
+        {!q && (
+          <a className="learn-card" href="#/learn">
+            <strong>{t.learnTitle}</strong>
+            <span>{t.learnCard}</span>
+          </a>
+        )}
         {!q && streak >= 2 && <p className="streak">{t.streak(streak, num(streak))}</p>}
 
         {!q && frequent.length > 0 && (
