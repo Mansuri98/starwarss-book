@@ -57,6 +57,8 @@ export interface Settings {
   autoNext: boolean;
   favReciters: string[];
   hintSeen: boolean;
+  radioStation: string;
+  radioRandom: boolean;
 }
 
 const browserArabic = typeof navigator !== 'undefined' && /^ar/i.test(navigator.language || '');
@@ -79,6 +81,8 @@ export const settings = new Store<Settings>(
     autoNext: true,
     favReciters: [],
     hintSeen: false,
+    radioStation: '',
+    radioRandom: true,
   },
   'ebtihal.settings',
 );

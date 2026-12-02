@@ -500,6 +500,12 @@ settings.subscribe(() => {
   }
 });
 
+// The radio borrows the lock screen buttons while it is the one playing.
+let override: { toggle(): void; next(): void; prev(): void } | null = null;
+export function setMediaOverride(o: typeof override) {
+  override = o;
+}
+
 function updateMediaSession() {
   if (!('mediaSession' in navigator)) return;
   const st = player.get();
@@ -522,8 +528,8 @@ if ('mediaSession' in navigator) {
       /* action not supported on this device */
     }
   };
-  safe('play', () => player.get().status === 'paused' && toggle());
-  safe('pause', () => player.get().status !== 'paused' && toggle());
-  safe('nexttrack', () => skip(1));
-  safe('previoustrack', () => skip(-1));
+  safe('play', () => (override ? override.toggle() : player.get().status === 'paused' && toggle()));
+  safe('pause', () => (override ? override.toggle() : player.get().status !== 'paused' && toggle()));
+  safe('nexttrack', () => (override ? override.next() : skip(1)));
+  safe('previoustrack', () => (override ? override.prev() : skip(-1)));
 }

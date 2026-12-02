@@ -1336,3 +1336,117 @@ input[type='range'] {
   margin: 10px 0 4px;
   text-decoration: underline;
 }
+
+/* Quran radio */
+.home-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.home-cards {
+  margin-bottom: 12px;
+}
+.home-cards .learn-card {
+  margin-top: 12px;
+}
+.now {
+  margin: 14px 0;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1.5px solid var(--gold);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.now-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.now strong {
+  font-size: 22px;
+}
+.now-track {
+  font-size: 17px;
+  color: var(--gold-ink);
+  font-weight: 600;
+}
+.now-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 10px 0 6px;
+}
+.now .chips {
+  justify-content: center;
+}
+.track-list,
+.station-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+.track-list {
+  max-height: 46dvh;
+  overflow-y: auto;
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+  text-align: start;
+}
+.track,
+.station {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+.track.on,
+.station.on {
+  background: var(--active);
+}
+.station {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 10px 8px;
+}
+.station-name {
+  font-size: 18px;
+  font-weight: 600;
+}
+.station-meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+.radio-search {
+  display: block;
+  margin: 10px 0 4px;
+}
+.radio-search input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.radio-bar .player-info {
+  text-decoration: none;
+  color: inherit;
+}
+/* The small radio bar must not cover the play button or the end of the page. */
+body:has(.radio-bar) .fab {
+  bottom: calc(96px + var(--safe-bottom));
+}
+body:has(.radio-bar) .screen {
+  padding-bottom: calc(110px + var(--safe-bottom));
+}

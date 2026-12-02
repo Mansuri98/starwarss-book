@@ -6,6 +6,8 @@ import { configurePlayer } from './player';
 import Home from './Home';
 import Reader from './Reader';
 import Learn from './Learn';
+import Radio, { RadioBar } from './Radio';
+import { configureRadio } from './radio';
 import PlayerBar from './PlayerBar';
 import { AyahSheet, MemorizeSheet, RecitersSheet, SettingsSheet } from './Sheets';
 import ReciteSheet from './ReciteSheet';
@@ -14,6 +16,7 @@ export interface Route {
   surah: number | null;
   ayah: number;
   learn?: boolean;
+  radio?: boolean;
 }
 
 function parseRoute(): Route {
@@ -22,7 +25,7 @@ function parseRoute(): Route {
     const surah = Math.min(114, Math.max(1, +m[1]));
     return { surah, ayah: m[2] ? Math.max(1, +m[2]) : 1 };
   }
-  return { surah: null, ayah: 1, learn: location.hash.startsWith('#/learn') };
+  return { surah: null, ayah: 1, learn: location.hash.startsWith('#/learn'), radio: location.hash.startsWith('#/radio') };
 }
 
 export function go(surah: number | null, ayah = 1) {
@@ -91,6 +94,7 @@ export default function App() {
         quran.surahs.map((s) => s.n),
         (s) => (lang === 'ar' ? `سورة ${quran.surahs[s - 1].name}` : `Surah ${quran.surahs[s - 1].en}`),
       );
+      configureRadio((s) => (lang === 'ar' ? `سورة ${quran.surahs[s - 1].name}` : `Surah ${quran.surahs[s - 1].en}`));
     }
   }, [quran, lang]);
 
@@ -118,10 +122,13 @@ export default function App() {
         <Reader key={route.surah} quran={quran} surah={route.surah} target={route.ayah} openSheet={setSheet} />
       ) : route.learn ? (
         <Learn quran={quran} />
+      ) : route.radio ? (
+        <Radio quran={quran} />
       ) : (
         <Home quran={quran} openSheet={setSheet} />
       )}
       <PlayerBar quran={quran} openSheet={setSheet} />
+      {!route.radio && <RadioBar quran={quran} />}
       {sheet?.kind === 'settings' && <SettingsSheet onClose={() => setSheet(null)} />}
       {sheet?.kind === 'reciters' && <RecitersSheet onClose={() => setSheet(null)} />}
       {sheet?.kind === 'memorize' && (

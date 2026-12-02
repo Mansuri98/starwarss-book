@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "data": "node scripts/build-data.mjs",
+    "radio": "node scripts/build-radio.mjs",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist",
     "ios": "npm run build && cap sync ios"

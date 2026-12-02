@@ -1,6 +1,6 @@
 // Offline support: the app shell and the Quran text are cached so reading works without a connection.
 // Recitation audio streams unless a surah was saved on the device from the reader.
-const CACHE = 'ebtihal-v2';
+const CACHE = 'ebtihal-v3';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -25,6 +25,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // Long recordings stream straight from the network.
+  if (url.pathname.includes('/media/')) return;
 
   // Pages: network first so updates arrive, cache as the offline fallback.
   if (req.mode === 'navigate') {
