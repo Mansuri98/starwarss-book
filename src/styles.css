@@ -13,6 +13,7 @@
   --brand-ink: #ffffff;
   --brand-soft: #e3f0ea;
   --gold: #b0892f;
+  --gold-ink: #866416;
   --active: #fff3cf;
   --danger: #a3271c;
   --shadow: 0 6px 24px rgba(20, 40, 30, 0.14);
@@ -28,6 +29,7 @@
   --brand: #6b4f2a;
   --brand-soft: #e6d6b0;
   --gold: #8a6420;
+  --gold-ink: #775416;
   --active: #f6dc9a;
 }
 :root[data-theme='dark'] {
@@ -39,6 +41,7 @@
   --brand: #10201c;
   --brand-soft: #1f302b;
   --gold: #d9b45a;
+  --gold-ink: #d9b45a;
   --active: #33402a;
   --danger: #ff9d91;
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
@@ -287,7 +290,7 @@ ol {
 }
 .continue-ayah {
   align-self: center;
-  color: var(--gold);
+  color: var(--gold-ink);
   font-weight: 600;
 }
 .tabs {
@@ -339,7 +342,7 @@ ol {
   align-items: center;
   justify-content: center;
   border: 1.5px solid var(--gold);
-  color: var(--gold);
+  color: var(--gold-ink);
   border-radius: 14px;
   font-weight: 700;
   font-size: 15px;
@@ -367,7 +370,7 @@ ol {
 .row-ar {
   font-family: var(--title-font), var(--quran-font), serif;
   font-size: 24px;
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 .row.hit {
   flex-direction: column;
@@ -375,7 +378,7 @@ ol {
   gap: 4px;
 }
 .hit-ref {
-  color: var(--gold);
+  color: var(--gold-ink);
   font-weight: 600;
   font-size: 14px;
 }
@@ -409,7 +412,7 @@ ol {
   padding: 28px 16px 0;
 }
 .credit p:first-child {
-  color: var(--gold);
+  color: var(--gold-ink);
   font-size: 15px;
   margin-bottom: 4px;
 }
@@ -501,7 +504,7 @@ ol {
 .ayah-no {
   font-size: 13px;
   font-weight: 700;
-  color: var(--gold);
+  color: var(--gold-ink);
   background: var(--brand-soft);
   padding: 2px 10px;
   border-radius: 20px;
@@ -516,10 +519,10 @@ ol {
 }
 .tag.strong {
   border-color: var(--gold);
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 .mark {
-  color: var(--gold);
+  color: var(--gold-ink);
   display: inline-flex;
 }
 .mark svg {
@@ -639,7 +642,7 @@ ol {
   color: var(--muted);
 }
 .player-info .turn {
-  color: var(--gold);
+  color: var(--gold-ink);
   font-weight: 700;
 }
 .player.has-error .player-info span {
@@ -878,11 +881,11 @@ input[type='range'] {
   border-bottom: 0;
 }
 .action svg {
-  color: var(--gold);
+  color: var(--gold-ink);
   flex: none;
 }
 .check {
-  color: var(--gold);
+  color: var(--gold-ink);
   display: inline-flex;
 }
 
@@ -957,7 +960,7 @@ input[type='range'] {
 }
 .score strong {
   font-size: 34px;
-  color: var(--gold);
+  color: var(--gold-ink);
   margin-inline-end: 8px;
 }
 .score.perfect {
@@ -1014,7 +1017,7 @@ input[type='range'] {
   border-color: #ff9d91;
 }
 .w-end {
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 .legend {
   display: flex;
@@ -1062,7 +1065,7 @@ input[type='range'] {
   gap: 6px;
   min-height: 44px;
   padding: 0 8px;
-  color: var(--gold);
+  color: var(--gold-ink);
   font-weight: 600;
   font-size: 14px;
   text-align: center;
@@ -1142,7 +1145,7 @@ input[type='range'] {
   opacity: 0.55;
 }
 .star.on {
-  color: var(--gold);
+  color: var(--gold-ink);
   opacity: 1;
 }
 .chip-btn.timer {
@@ -1158,4 +1161,29 @@ input[type='range'] {
 }
 .result .btn.big {
   margin-top: 10px;
+}
+
+/* Tafsir inside the ayah sheet */
+.tafsir-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 6px;
+  font-weight: 600;
+  color: var(--gold-ink);
+  border-bottom: 1px solid var(--line);
+}
+.tafsir-toggle span {
+  font-size: 22px;
+}
+.tafsir-text {
+  font-family: 'Noto Naskh Arabic', var(--quran-font), serif;
+  font-size: 18px;
+  line-height: 2;
+  padding: 10px 6px;
+  max-height: 34dvh;
+  overflow-y: auto;
+  border-bottom: 1px solid var(--line);
 }

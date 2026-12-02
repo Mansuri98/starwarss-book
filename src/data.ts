@@ -32,6 +32,7 @@ function load<T>(file: string): Promise<T> {
 
 export const loadQuran = () => load<Quran>('quran.json');
 export const loadTranslation = (lang: string) => load<string[][]>(`tr-${lang}.json`);
+export const loadTafsir = () => load<string[][]>('tafsir.json');
 export const loadTranslit = () => load<string[][]>('translit.json');
 
 export const TRANSLATIONS: { id: string; label: string }[] = [

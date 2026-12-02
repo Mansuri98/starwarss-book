@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { BASMALA, TRANSLATIONS, arNum, normalizeArabic, type Quran } from './data';
+import { BASMALA, TRANSLATIONS, arNum, loadTafsir, normalizeArabic, type Quran } from './data';
 import { FONTS, TITLE_FONTS, library, settings, toggleBookmark, toggleFavReciter, useStore, type Theme } from './store';
 import { strings } from './i18n';
 import { RECITERS } from './reciters';
@@ -343,6 +343,19 @@ export function AyahSheet({
   const text = quran.verses[surah - 1][ayah - 1];
   const marked = lib.bookmarks.some((b) => b.s === surah && b.a === ayah);
   const [copied, setCopied] = useState(false);
+  const [tafsir, setTafsir] = useState<string | null>(null);
+  const [tafsirState, setTafsirState] = useState<'closed' | 'loading' | 'open' | 'error'>('closed');
+  const showTafsir = () => {
+    if (tafsirState === 'open') return setTafsirState('closed');
+    setTafsirState('loading');
+    loadTafsir().then(
+      (all) => {
+        setTafsir(all[surah - 1][ayah - 1]);
+        setTafsirState('open');
+      },
+      () => setTafsirState('error'),
+    );
+  };
   const title = `${isAr ? info.name : info.en} · ${isAr ? arNum(ayah) : ayah}`;
 
   const copy = async () => {
@@ -361,6 +374,17 @@ export function AyahSheet({
       <p className="sheet-ayah" lang="ar" dir="rtl">
         {text}
       </p>
+      <button className="tafsir-toggle" onClick={showTafsir} aria-expanded={tafsirState === 'open'}>
+        {t.tafsir}
+        <span aria-hidden="true">{tafsirState === 'open' ? '−' : '+'}</span>
+      </button>
+      {tafsirState === 'loading' && <p className="tafsir-text muted">{t.loading}</p>}
+      {tafsirState === 'error' && <p className="tafsir-text muted">{t.tafsirError}</p>}
+      {tafsirState === 'open' && (
+        <p className="tafsir-text" lang="ar" dir="rtl">
+          {tafsir}
+        </p>
+      )}
       <div className="actions">
         <button
           className="action"

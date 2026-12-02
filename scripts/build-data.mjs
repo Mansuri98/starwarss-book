@@ -47,4 +47,8 @@ for (const l of langs) {
 }
 const tl = require('quran-json/dist/quran_transliteration.json');
 write('translit.json', tl.map((s) => s.verses.map((v) => v.transliteration)));
+// Tafsir Al Muyassar (King Fahd Quran Complex), one entry per ayah
+const taf = require('@muslimjs/ar.muyassar/Data/ar.muyassar.json').surahs.map((s) => s.ayahs.map((a) => a.text.trim()));
+if (taf.length !== 114 || taf.some((s, i) => s.length !== ar[i].verses.length)) throw new Error('tafsir does not match the ayah counts');
+write('tafsir.json', taf);
 console.log('data written:', total, 'ayahs,', juz.length, 'juz,', sajda.length, 'sajdas');
