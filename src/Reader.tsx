@@ -4,6 +4,7 @@ import { countOpen, library, setLastRead, settings, useStore } from './store';
 import { audioState, cancelDownload, downloadSurah, isSurahSaved, removeSurah } from './audioCache';
 import { strings } from './i18n';
 import { player, start } from './player';
+import { findReciter } from './reciters';
 import { go, type SheetState } from './App';
 import { BackIcon, BookmarkIcon, CheckIcon, DownloadIcon, GearIcon, MicIcon, PlayIcon, RepeatIcon } from './icons';
 
@@ -153,6 +154,7 @@ export default function Reader({ quran, surah, target, openSheet }: Props) {
               </span>
             </div>
           )}
+          {!findReciter(cfg.reciter).timed && (
           <div className="offline">
             {saving ? (
               <button className="link-btn" onClick={cancelDownload}>
@@ -188,6 +190,7 @@ export default function Reader({ quran, surah, target, openSheet }: Props) {
               </p>
             )}
           </div>
+          )}
         </div>
         {!cfg.hintSeen && (
           <div className="notice hint-box">

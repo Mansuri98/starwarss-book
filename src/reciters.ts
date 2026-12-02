@@ -3,11 +3,28 @@ export interface Reciter {
   ar: string;
   en: string;
   style?: 'murattal' | 'mujawwad' | 'teacher';
+  /**
+   * Recitations that exist as one recording per surah (mp3quran.net). A timing file in
+   * public/data says where every ayah starts, so they still play ayah by ayah.
+   */
+  timed?: { base: string; file: string };
 }
 
 // Every entry was checked against everyayah.com (first, last and long ayahs).
 export const RECITERS: Reciter[] = [
   { id: 'Alafasy_128kbps', ar: 'مشاري راشد العفاسي', en: 'Mishary Rashid Alafasy' },
+  {
+    id: 'mq-luhaidan',
+    ar: 'محمد اللحيدان',
+    en: 'Muhammad Al-Luhaidan',
+    timed: { base: 'https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/', file: 'timing-luhaidan.json' },
+  },
+  {
+    id: 'mq-balushi',
+    ar: 'هزاع البلوشي',
+    en: 'Hazza Al-Balushi',
+    timed: { base: 'https://cdn.mp3quran.net/audio/hazza-balushi/r1/', file: 'timing-balushi.json' },
+  },
   { id: 'Husary_128kbps', ar: 'محمود خليل الحصري', en: 'Mahmoud Khalil Al-Husary' },
   { id: 'Husary_Muallim_128kbps', ar: 'محمود خليل الحصري', en: 'Mahmoud Khalil Al-Husary', style: 'teacher' },
   { id: 'Husary_128kbps_Mujawwad', ar: 'محمود خليل الحصري', en: 'Mahmoud Khalil Al-Husary', style: 'mujawwad' },
@@ -60,6 +77,11 @@ const pad = (n: number) => String(n).padStart(3, '0');
 export function ayahUrl(reciter: string, surah: number, ayah: number): string {
   return `https://everyayah.com/data/${reciter}/${pad(surah)}${pad(ayah)}.mp3`;
 }
+
+export const surahUrl = (r: Reciter, surah: number) => `${r.timed!.base}${pad(surah)}.mp3`;
+
+/** Used when a recitation does not include the requested surah. */
+export const FALLBACK_RECITER = 'Alafasy_128kbps';
 
 export function findReciter(id: string): Reciter {
   return RECITERS.find((r) => r.id === id) ?? RECITERS[0];

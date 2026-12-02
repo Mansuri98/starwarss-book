@@ -34,6 +34,8 @@ function load<T>(file: string): Promise<T> {
 export const loadQuran = () => load<Quran>('quran.json');
 export const loadTranslation = (lang: string) => load<string[][]>(`tr-${lang}.json`);
 export const loadTafsir = () => load<string[][]>('tafsir.json');
+/** Ayah start times (ms) per surah for a recitation stored as whole surahs: [basmala, ayah 1, ..., end]. */
+export const loadTiming = (file: string) => load<Record<string, number[]>>(file);
 export const loadTranslit = () => load<string[][]>('translit.json');
 
 export const TRANSLATIONS: { id: string; label: string }[] = [

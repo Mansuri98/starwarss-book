@@ -14,7 +14,7 @@ export default function PlayerBar({ quran, openSheet }: { quran: Quran; openShee
   const isAr = cfg.lang === 'ar';
   const num = (n: number) => (isAr ? arNum(n) : String(n));
   const info = quran.surahs[ps.surah - 1];
-  const reciter = findReciter(cfg.reciter);
+  const reciter = findReciter(ps.active && ps.voice ? ps.voice : cfg.reciter);
   const busy = ps.status === 'playing' || ps.status === 'loading' || ps.status === 'gap';
   const count = (n: number, of: number) => `${num(n)}/${of === 0 ? t.endless : num(of)}`;
 

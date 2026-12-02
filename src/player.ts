@@ -1,6 +1,6 @@
 import { Store, settings } from './store';
-import { ayahUrl, findReciter } from './reciters';
-import { hasBasmala } from './data';
+import { FALLBACK_RECITER, ayahUrl, findReciter, surahUrl, type Reciter } from './reciters';
+import { hasBasmala, loadTiming } from './data';
 import { isSaved, savedUrl } from './audioCache';
 
 export type Status = 'idle' | 'loading' | 'playing' | 'paused' | 'gap';
@@ -17,6 +17,7 @@ export interface PlayerState {
   rangeCount: number; // which round of the range (1 based)
   error: boolean;
   sleepAt: number; // time when playback should stop by itself, 0 when no timer is set
+  voice: string; // reciter that is really heard, which differs when the chosen one lacks the surah
 }
 
 export const player = new Store<PlayerState>({
@@ -31,6 +32,7 @@ export const player = new Store<PlayerState>({
   rangeCount: 1,
   error: false,
   sleepAt: 0,
+  voice: '',
 });
 
 // Filled in by the app once the Quran data is loaded.
@@ -84,11 +86,98 @@ function silenceUrl(ms: number): string {
 function endGap() {
   clearTimeout(gapTimer);
   inGap = false;
+  if (timedGapUntil >= 0) {
+    timedGapUntil = -1;
+    audio.muted = false;
+  }
 }
+
+// --- Recitations stored as one recording per surah ------------------------------
+// The recording keeps playing and the player follows the ayah start times. A single ayah is
+// played by seeking to its start and stopping at the start of the next one.
+
+let timedSrc = ''; // surah recording loaded in the audio element, '' when it holds something else
+let segStart = 0; // current ayah inside the recording, in seconds
+let segEnd = -1; // -1 when the audio element is not playing a part of a surah recording
+let timedGapUntil = -1; // the pause after an ayah is the same recording, muted, until this time
+
+function playTimed(r: Reciter, surah: number, ayah: number, ms: number[], token: number) {
+  player.set({ voice: r.id });
+  const start = ms[ayah] / 1000;
+  const end = ms[ayah + 1] / 1000;
+  const src = surahUrl(r, surah);
+  const begin = () => {
+    if (token !== loadToken) return;
+    segStart = start;
+    segEnd = end;
+    audio.muted = false;
+    audio.playbackRate = settings.get().rate;
+    // When the next ayah simply follows, let the recording run on without a seek.
+    const near = Math.abs(audio.currentTime - start) < 0.6 && !audio.paused && !audio.ended;
+    if (!near) audio.currentTime = start;
+    if (near) player.set({ status: 'playing', error: false });
+    else
+      audio.play().catch((e: unknown) => {
+        if ((e as { name?: string })?.name !== 'AbortError') player.set({ status: 'paused', error: true });
+      });
+  };
+  if (timedSrc === src && audio.readyState > 0) {
+    begin();
+  } else {
+    timedSrc = src;
+    segEnd = -1;
+    audio.src = src;
+    audio.addEventListener('loadedmetadata', begin, { once: true });
+    audio.load();
+  }
+}
+
+/** The current ayah of a surah recording has been played to its end. */
+function timedSegmentDone() {
+  const st = player.get();
+  const cfg = settings.get();
+  const gap = st.memorize && st.ayah !== 0 ? cfg.gap : 0;
+  const seconds = gap === -1 ? (segEnd - segStart) / (cfg.rate || 1) + 0.5 : gap;
+  segEnd = -1;
+  if (seconds > 0) {
+    // Keep the recording running without sound: timers stop when the phone is locked, audio does not.
+    player.set({ status: 'gap' });
+    inGap = true;
+    audio.muted = true;
+    audio.playbackRate = 1;
+    timedGapUntil = audio.currentTime + seconds;
+    if (audio.paused || audio.ended) {
+      // Nothing left to play silently (end of the recording): fall back to a timer.
+      timedGapUntil = -1;
+      gapTimer = setTimeout(() => inGap && advance(), seconds * 1000);
+    }
+  } else {
+    advance();
+  }
+}
+
+let segTimer: ReturnType<typeof setTimeout> | undefined;
+function checkSegment() {
+  clearTimeout(segTimer);
+  if (timedGapUntil >= 0) {
+    if (audio.currentTime >= timedGapUntil) advance();
+    return;
+  }
+  if (segEnd < 0 || audio.paused) return;
+  const left = segEnd - audio.currentTime;
+  if (left <= 0.03) timedSegmentDone();
+  // Progress events come about four times a second. Close to the end, a timer hits the exact spot.
+  else if (left < 0.4) segTimer = setTimeout(checkSegment, (left * 1000) / (audio.playbackRate || 1));
+}
+audio.addEventListener('timeupdate', checkSegment);
+audio.addEventListener('seeked', () => {
+  if (segEnd >= 0 && !inGap && !audio.paused) player.set({ status: 'playing', error: false });
+});
 
 function startGap(ms: number) {
   player.set({ status: 'gap' });
   inGap = true;
+  timedSrc = '';
   audio.src = silenceUrl(ms);
   audio.playbackRate = 1;
   // If the silent audio cannot start, a timer does the same job while the app is open.
@@ -100,8 +189,8 @@ function startGap(ms: number) {
   });
 }
 
-function urlFor(surah: number, ayah: number) {
-  const r = settings.get().reciter;
+function urlFor(surah: number, ayah: number, reciter?: string) {
+  const r = reciter ?? settings.get().reciter;
   // The basmala is taken from the first ayah of Al-Fatihah by the same reciter.
   return ayah === 0 ? ayahUrl(r, 1, 1) : ayahUrl(r, surah, ayah);
 }
@@ -129,7 +218,46 @@ function load(surah: number, ayah: number) {
   }
   player.set({ surah, ayah, status: 'loading', error: false, active: true });
   const token = ++loadToken;
-  const reciter = settings.get().reciter;
+  let reciter = settings.get().reciter;
+  const info = findReciter(reciter);
+  updateMediaSession();
+  keepAwake(true);
+  if (info.timed) {
+    const done = await_timing(info, surah, ayah, token);
+    if (done) return;
+    reciter = FALLBACK_RECITER;
+  }
+  playPerAyah(reciter, surah, ayah, token);
+}
+
+// Timing files that are already in memory, so the usual case needs no waiting.
+const timings = new Map<string, Record<string, number[]> | null>();
+
+/** Starts a surah recording. Returns false when this recitation cannot play the surah right now. */
+function await_timing(info: Reciter, surah: number, ayah: number, token: number): boolean {
+  const file = info.timed!.file;
+  if (timings.has(file)) {
+    const ms = timings.get(file)?.[surah];
+    if (!ms) return false; // surah not recorded by this reciter
+    playTimed(info, surah, ayah, ms, token);
+    return true;
+  }
+  loadTiming(file).then(
+    (t) => timings.set(file, t),
+    () => timings.set(file, null),
+  ).then(() => {
+    if (token !== loadToken) return;
+    const ms = timings.get(file)?.[surah];
+    if (ms) playTimed(info, surah, ayah, ms, token);
+    else playPerAyah(FALLBACK_RECITER, surah, ayah, token);
+  });
+  return true;
+}
+
+function playPerAyah(reciter: string, surah: number, ayah: number, token: number) {
+  player.set({ voice: reciter });
+  timedSrc = '';
+  segEnd = -1;
   const [s, a] = ayah === 0 ? [1, 1] : [surah, ayah];
   if (objectUrl) {
     URL.revokeObjectURL(objectUrl);
@@ -143,15 +271,13 @@ function load(surah: number, ayah: number) {
         return;
       }
       objectUrl = local;
-      begin(local ?? urlFor(surah, ayah));
+      begin(local ?? urlFor(surah, ayah, reciter));
     });
   } else {
-    begin(urlFor(surah, ayah));
+    begin(urlFor(surah, ayah, reciter));
     const nxt = peekNext();
-    if (nxt && !isSaved(reciter, nxt[0], nxt[1])) preloader.src = urlFor(nxt[0], nxt[1]);
+    if (nxt && !isSaved(reciter, nxt[0], nxt[1])) preloader.src = urlFor(nxt[0], nxt[1], reciter);
   }
-  updateMediaSession();
-  keepAwake(true);
 }
 
 // What plays after the current ayah finishes, ignoring ayah repeats.
@@ -203,6 +329,8 @@ export function stop() {
   loadToken++;
   audio.pause();
   audio.removeAttribute('src');
+  timedSrc = '';
+  segEnd = -1;
   player.set({ active: false, status: 'idle', error: false, memorize: false, sleepAt: 0 });
   keepAwake(false);
 }
@@ -335,6 +463,11 @@ audio.addEventListener('ended', () => {
     advance();
     return;
   }
+  if (segEnd >= 0) {
+    // The surah recording ran out during its last ayah.
+    timedSegmentDone();
+    return;
+  }
   const st = player.get();
   const cfg = settings.get();
   const gap = st.memorize && st.ayah !== 0 ? cfg.gap : 0;
@@ -360,6 +493,8 @@ settings.subscribe(() => {
   if (!st.active) return;
   if (st.status === 'paused') {
     audio.removeAttribute('src');
+    timedSrc = '';
+    segEnd = -1;
   } else {
     load(st.surah, st.ayah);
   }
