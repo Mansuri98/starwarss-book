@@ -34,13 +34,13 @@ export const TAJWEED: Chapter[] = [
     id: 'fatiha',
     ar: 'أخطاء شائعة في الفاتحة',
     en: 'Common mistakes in Al-Fatihah',
-    introAr: 'الفاتحة ركن في كل ركعة، فابدئي بإتقانها. هذه أكثر المواضع التي يقع فيها الخطأ.',
+    introAr: 'الفاتحة ركن في كل ركعة، فالبدء بإتقانها أولى. هذه أكثر المواضع التي يقع فيها الخطأ.',
     introEn: 'Al-Fatihah is recited in every rakah, so it is the first thing to perfect. These are the places where mistakes happen most.',
     rules: [
       {
         ar: 'الشدّة على الياء في «إِيَّاكَ»',
         en: 'The doubled ya in "iyyaka"',
-        bodyAr: 'تُنطق الياء مشددة واضحة. تخفيف الياء يغيّر المعنى، فانتبهي لها في الموضعين.',
+        bodyAr: 'تُنطق الياء مشددة واضحة. تخفيف الياء يغيّر المعنى، فيجب الانتباه لها في الموضعين.',
         bodyEn: 'The ya is doubled and must be held clearly. Reading it without the doubling changes the meaning. It comes twice in the ayah.',
         examples: [{ text: 'إِيَّاكَ نَعۡبُدُ وَإِيَّاكَ نَسۡتَعِينُ', s: 1, a: 5 }],
       },
@@ -83,7 +83,7 @@ export const TAJWEED: Chapter[] = [
     id: 'pairs',
     ar: 'حروف يكثر الخلط بينها',
     en: 'Letters that are often confused',
-    introAr: 'استمعي إلى كل زوج وانتبهي للفرق بين الحرفين، ثم ردّدي بعد الشيخ.',
+    introAr: 'استمع إلى كل زوج وانتبه للفرق بين الحرفين، ثم ردّد بعد الشيخ.',
     introEn: 'Listen to each pair, notice the difference between the two letters, then repeat after the teacher.',
     rules: [
       {
@@ -362,7 +362,7 @@ export const TAJWEED: Chapter[] = [
     id: 'waqf',
     ar: 'علامات الوقف في المصحف',
     en: 'Stopping signs in the mushaf',
-    introAr: 'هذه العلامات الصغيرة فوق الكلمات تدلّك أين تقفين وأين تصلين.',
+    introAr: 'هذه العلامات الصغيرة فوق الكلمات تبيّن مواضع الوقف والوصل.',
     introEn: 'These small signs above the words show where to stop and where to continue.',
     rules: [
       {
@@ -396,14 +396,14 @@ export const TAJWEED: Chapter[] = [
       {
         ar: 'وقف المعانقة (ثلاث نقاط مرتين)',
         en: 'Paired stop (three dots, twice)',
-        bodyAr: 'إذا وقفتِ على أحد الموضعين فلا تقفي على الآخر.',
+        bodyAr: 'من وقف على أحد الموضعين لا يقف على الآخر.',
         bodyEn: 'Stop at one of the two places, not at both.',
         examples: [{ text: 'لَا رَيۡبَۛ فِيهِۛ', s: 2, a: 2 }],
       },
       {
         ar: 'س  السكتة',
         en: 'Small sin: brief pause',
-        bodyAr: 'سكتة قصيرة بلا تنفس ثم تكملين. وهي في أربعة مواضع عند حفص.',
+        bodyAr: 'سكتة قصيرة بلا تنفس ثم تُكمَل القراءة. وهي في أربعة مواضع عند حفص.',
         bodyEn: 'A short pause without taking a breath, then continue. Hafs has four of these.',
         examples: [
           { text: 'عِوَجَاۜ', s: 18, a: 1 },
@@ -418,7 +418,7 @@ export const TAJWEED: Chapter[] = [
     id: 'hafs',
     ar: 'كلمات خاصة في رواية حفص',
     en: 'Special words in the Hafs reading',
-    introAr: 'كلمات قليلة تُقرأ بطريقة خاصة. استمعي إليها من الشيخ ثم ردّديها.',
+    introAr: 'كلمات قليلة تُقرأ بطريقة خاصة. استمع إليها من الشيخ ثم ردّدها.',
     introEn: 'A few words are read in a special way. Listen to the teacher, then repeat.',
     rules: [
       {
