@@ -267,7 +267,9 @@ export default function Home({ quran, openSheet }: { quran: Quran; openSheet: (s
 
         <footer className="credit">
           <p>{t.dedication}</p>
-          <p>{t.about}</p>
+          <a className="about-link" href="#/about">
+            {t.creditsLink}
+          </a>
         </footer>
       </main>
     </div>

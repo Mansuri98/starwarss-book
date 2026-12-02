@@ -43,7 +43,7 @@ function Chips<T extends string | number>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="chips">
+    <div className={`chips${options.length > 3 && options.every((o) => o.label.length <= 3) ? ' even' : options.length > 4 ? ' tight' : ''}`}>
       {options.map((o) => (
         <button key={String(o.value)} className={`chip${o.value === value ? ' on' : ''}`} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
           {o.label}
@@ -156,7 +156,9 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           ]}
         />
       </Field>
-      <p className="about">{t.about}</p>
+      <a className="about-link" href="#/about">
+        {t.creditsLink}
+      </a>
     </Sheet>
   );
 }

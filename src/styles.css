@@ -4,19 +4,22 @@
   --quran-size: 30px;
   --ui-font: system-ui, -apple-system, 'Segoe UI', 'SF Arabic', 'Noto Sans Arabic', Tahoma, sans-serif;
 
-  --bg: #faf6ec;
+  /* Light: the iOS grouped look. Grey page, white cards, one green tint. Gold only on Quran ornaments. */
+  --bg: #f2f2f7;
   --surface: #ffffff;
-  --ink: #1d2b27;
-  --muted: #5d6b66;
-  --line: #e6dfcd;
+  --read-bg: #ffffff;
+  --fill: rgba(118, 118, 128, 0.12);
+  --ink: #1c1c1e;
+  --muted: #636366;
+  --line: #e3e3e8;
   --brand: #0f5c4a;
   --brand-ink: #ffffff;
-  --brand-soft: #e3f0ea;
-  --gold: #b0892f;
-  --gold-ink: #866416;
-  --active: #fff3cf;
-  --danger: #a3271c;
-  --shadow: 0 6px 24px rgba(20, 40, 30, 0.14);
+  --brand-soft: #e6f1ed;
+  --gold: #a98630;
+  --gold-ink: #0b6652;
+  --active: #e2f1ea;
+  --danger: #c0271c;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -31,18 +34,23 @@
   --gold: #8a6420;
   --gold-ink: #775416;
   --active: #f6dc9a;
+  --read-bg: #f1e4c8;
+  --fill: rgba(107, 79, 42, 0.12);
+  --shadow: 0 2px 12px rgba(60, 40, 10, 0.12);
 }
 :root[data-theme='dark'] {
-  --bg: #0e1513;
-  --surface: #17211e;
-  --ink: #eae6da;
-  --muted: #9fada7;
-  --line: #2a3733;
+  --bg: #0a0f0e;
+  --surface: #171e1c;
+  --read-bg: #0a0f0e;
+  --fill: rgba(140, 150, 146, 0.18);
+  --ink: #f1efe8;
+  --muted: #9aa5a1;
+  --line: #262e2c;
   --brand: #10201c;
-  --brand-soft: #1f302b;
+  --brand-soft: #1b2623;
   --gold: #d9b45a;
-  --gold-ink: #d9b45a;
-  --active: #33402a;
+  --gold-ink: #e0bd66;
+  --active: #24362f;
   --danger: #ff9d91;
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
@@ -272,11 +280,9 @@ ol {
   width: 100%;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-inline-start: 5px solid var(--gold);
   border-radius: 16px;
   padding: 14px 16px;
-  margin-bottom: 16px;
-  box-shadow: var(--shadow);
+  margin-bottom: 12px;
 }
 .continue-label {
   grid-column: 1 / -1;
@@ -597,7 +603,6 @@ ol {
   align-items: center;
   justify-content: center;
   box-shadow: var(--shadow);
-  border: 2px solid #d9b45a;
 }
 .fab svg {
   width: 30px;
@@ -1189,11 +1194,9 @@ input[type='range'] {
 }
 
 .streak {
-  margin: 10px 4px 0;
+  margin: -8px 4px 16px;
   font-size: 14px;
-  font-weight: 600;
-  color: var(--gold-ink);
-  text-align: center;
+  color: var(--muted);
 }
 
 /* Tajweed guide */
@@ -1201,13 +1204,12 @@ input[type='range'] {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin-top: 12px;
   padding: 14px 16px;
   border-radius: 16px;
-  background: var(--brand-soft);
+  background: var(--surface);
+  border: 1px solid var(--line);
   color: var(--ink);
   text-decoration: none;
-  border-inline-start: 5px solid var(--gold);
 }
 .learn-card strong {
   font-size: 17px;
@@ -1344,10 +1346,7 @@ input[type='range'] {
   gap: 10px;
 }
 .home-cards {
-  margin-bottom: 12px;
-}
-.home-cards .learn-card {
-  margin-top: 12px;
+  margin-bottom: 20px;
 }
 .now {
   margin: 14px 0;
@@ -1427,7 +1426,7 @@ input[type='range'] {
 }
 .radio-search {
   display: block;
-  margin: 10px 0 4px;
+  margin: 14px 0 6px;
 }
 .radio-search input {
   width: 100%;
@@ -1449,4 +1448,189 @@ body:has(.radio-bar) .fab {
 }
 body:has(.radio-bar) .screen {
   padding-bottom: calc(110px + var(--safe-bottom));
+}
+
+/* Short choices (numbers) share one row evenly; longer ones wrap without one stretched leftover. */
+.chips.even {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+}
+.chips.even .chip {
+  min-width: 0;
+  padding: 0;
+}
+.sheet .chips:not(.even) .chip {
+  padding: 0 12px;
+}
+.chips.tight {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.sheet .chips.tight .chip {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+[lang='en'] .brand,
+[lang='en'] .continue-name {
+  font-family: var(--ui-font);
+  font-weight: 700;
+}
+[lang='en'] .brand {
+  font-size: 36px;
+}
+[lang='en'] .continue-name {
+  font-size: 22px;
+}
+
+/* Sources and licenses */
+.about-link {
+  display: block;
+  margin-top: 14px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gold-ink);
+  min-height: 44px;
+  line-height: 44px;
+}
+.about-lead {
+  margin: 16px 2px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.credit-group .section {
+  margin: 22px 2px 6px;
+}
+.credit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.credit-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.credit-list li:last-child {
+  border-bottom: 0;
+}
+.credit-list span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.credit-list a {
+  align-self: flex-start;
+  color: var(--gold-ink);
+  font-size: 13px;
+  word-break: break-all;
+}
+
+/* iOS look: filled controls without outlines, grouped lists, translucent bars. */
+.chip,
+select,
+.radio-search input,
+.preview {
+  background: var(--fill);
+  border-color: transparent;
+}
+.font-opt {
+  background: var(--fill);
+  border-color: transparent;
+}
+.font-opt.on {
+  border-color: var(--gold-ink);
+  background: var(--active);
+}
+.sheet .chip {
+  min-height: 44px;
+}
+.tabs {
+  background: var(--fill);
+  border-radius: 11px;
+  padding: 3px;
+}
+.tabs button {
+  min-height: 40px;
+  border-radius: 9px;
+}
+.badge {
+  border: 0;
+  background: var(--fill);
+  color: var(--ink);
+  border-radius: 12px;
+}
+.screen.reader {
+  background: var(--read-bg);
+}
+.bar {
+  background: color-mix(in srgb, var(--read-bg) 82%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+.player {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: 0 -1px 0 var(--line), 0 -8px 30px rgba(0, 0, 0, 0.1);
+  border-top: 0;
+}
+.home-body > .list,
+.quick > .list,
+.station-list {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 0 10px;
+}
+.home-body > .list > li:last-child .row,
+.quick > .list > li:last-child .row,
+.station-list > li:last-child .station {
+  border-bottom: 0;
+}
+.continue,
+.learn-card,
+.now {
+  border: 0;
+  border-radius: 14px;
+}
+.surah-head {
+  border-width: 1px;
+  outline: 0;
+  border-radius: 16px;
+  background: transparent;
+}
+.ayah-no {
+  background: var(--fill);
+}
+.tag {
+  border: 0;
+  background: var(--fill);
+}
+.tag.strong {
+  background: var(--brand-soft);
+}
+.home-head {
+  border-radius: 0 0 22px 22px;
+}
+:root[data-theme='dark'] .home-head {
+  background-color: #0c3a30;
+}
+:root[data-theme='dark'] .continue,
+:root[data-theme='dark'] .learn-card,
+:root[data-theme='dark'] .credit-list {
+  border: 0;
+}
+.credit-list {
+  border: 0;
+  border-radius: 14px;
 }

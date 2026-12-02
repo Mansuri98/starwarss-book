@@ -67,7 +67,8 @@ export function trackTitle(t: Track): string {
   const name = surahName(t.surah);
   if (t.part === undefined) return name;
   const from = settings.get().lang === 'ar' ? `ما تيسر من ${name}` : `From ${name}`;
-  return t.part ? `${from} (${t.part})` : from;
+  const ar = settings.get().lang === 'ar';
+  return t.part ? `${from} (${ar ? '٠١٢٣٤٥٦٧٨٩'[t.part] : t.part})` : from;
 }
 
 function playIndex(station: Station, index: number) {

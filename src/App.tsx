@@ -6,6 +6,7 @@ import { configurePlayer } from './player';
 import Home from './Home';
 import Reader from './Reader';
 import Learn from './Learn';
+import About from './About';
 import Radio, { RadioBar } from './Radio';
 import { configureRadio } from './radio';
 import PlayerBar from './PlayerBar';
@@ -17,6 +18,7 @@ export interface Route {
   ayah: number;
   learn?: boolean;
   radio?: boolean;
+  about?: boolean;
 }
 
 function parseRoute(): Route {
@@ -25,7 +27,7 @@ function parseRoute(): Route {
     const surah = Math.min(114, Math.max(1, +m[1]));
     return { surah, ayah: m[2] ? Math.max(1, +m[2]) : 1 };
   }
-  return { surah: null, ayah: 1, learn: location.hash.startsWith('#/learn'), radio: location.hash.startsWith('#/radio') };
+  return { surah: null, ayah: 1, learn: location.hash.startsWith('#/learn'), radio: location.hash.startsWith('#/radio'), about: location.hash.startsWith('#/about') };
 }
 
 export function go(surah: number | null, ayah = 1) {
@@ -122,6 +124,8 @@ export default function App() {
         <Reader key={route.surah} quran={quran} surah={route.surah} target={route.ayah} openSheet={setSheet} />
       ) : route.learn ? (
         <Learn quran={quran} />
+      ) : route.about ? (
+        <About />
       ) : route.radio ? (
         <Radio quran={quran} />
       ) : (

@@ -56,7 +56,9 @@ The bundle id is `app.ebtihal.quran` (change it in `capacitor.config.json` and i
 
 ## Credits
 
-- Quran text and translations: [quran-json](https://github.com/risan/quran-json) (CC BY 4.0), Uthmani text from The Noble Quran Encyclopedia (quranenc.com), transliteration from Tanzil.net.
+The app shows all of this on its own screen, Sources and licenses (`src/credits.ts`), linked from the home screen and the settings. Add an entry there with every new source.
+
+- Quran text and translations: [quran-json](https://github.com/risan/quran-json) (CC BY-SA 4.0), Uthmani text from The Noble Quran Encyclopedia (quranenc.com), transliteration from Tanzil.net.
 - Tafsir: Al Tafsir Al Muyassar, King Fahd Quran Complex, packaged by [muslim-js](https://github.com/muslim-js/muslimjs-ar.muyassar).
 - Juz and sajda data: [quran-meta](https://github.com/quran-center/quran-meta) (MIT).
 - Recitations: [everyayah.com](https://everyayah.com) and [mp3quran.net](https://mp3quran.net). The radio list is rebuilt with `npm run radio`.

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { normalizeArabic, type Quran } from './data';
+import { arNum, normalizeArabic, type Quran } from './data';
 import { settings, useStore } from './store';
 import { strings } from './i18n';
 import { loadStations, nextTrack, playStation, radio, stopRadio, toggleRadio, trackTitle, tracksOf, type Station } from './radio';
@@ -25,6 +25,7 @@ export default function Radio({ quran }: { quran: Quran }) {
   }, []);
 
   const name = (s: Station) => (isAr ? s.ar : s.en);
+  const num = (n: number) => (isAr ? arNum(n) : String(n));
   const current = rs.station ?? stations?.find((s) => s.id === cfg.radioStation) ?? null;
   const list = useMemo(() => {
     if (!stations) return [];
@@ -89,7 +90,7 @@ export default function Radio({ quran }: { quran: Quran }) {
                 {t.radioRandom}
               </button>
               <button className={`chip${picking ? ' on' : ''}`} aria-expanded={picking} onClick={() => setPicking(!picking)}>
-                {t.radioPick} ({tracks.length})
+                {t.radioPick} ({num(tracks.length)})
               </button>
             </div>
             {picking && (
@@ -104,7 +105,7 @@ export default function Radio({ quran }: { quran: Quran }) {
                         window.scrollTo(0, 0);
                       }}
                     >
-                      {tr.surah && <span className="badge">{tr.surah}</span>}
+                      {tr.surah && <span className="badge">{num(tr.surah)}</span>}
                       <span>{title(i)}</span>
                     </button>
                   </li>
@@ -114,7 +115,7 @@ export default function Radio({ quran }: { quran: Quran }) {
           </section>
         )}
 
-        <label className="search radio-search">
+        <label className="radio-search">
           <input
             type="search"
             value={query}
@@ -141,7 +142,7 @@ export default function Radio({ quran }: { quran: Quran }) {
                   <span className="station-name">{name(s)}</span>
                   <span className="station-meta">
                     {s.style ? `${t[s.style]} · ` : ''}
-                    {s.tracks ? t.radioTracks(n) : n === 114 ? t.radioFull : t.radioSurahs(n)}
+                    {s.tracks ? t.radioTracks(num(n)) : n === 114 ? t.radioFull : t.radioSurahs(num(n))}
                   </span>
                 </button>
               </li>
