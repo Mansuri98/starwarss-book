@@ -80,6 +80,70 @@ export const TAJWEED: Chapter[] = [
     ],
   },
   {
+    id: 'pairs',
+    ar: 'حروف يكثر الخلط بينها',
+    en: 'Letters that are often confused',
+    introAr: 'استمعي إلى كل زوج وانتبهي للفرق بين الحرفين، ثم ردّدي بعد الشيخ.',
+    introEn: 'Listen to each pair, notice the difference between the two letters, then repeat after the teacher.',
+    rules: [
+      {
+        ar: 'الثاء والسين، والذال والزاي',
+        en: 'Tha and sin, dhal and zay',
+        bodyAr: 'الثاء والذال والظاء تخرج من طرف اللسان مع أطراف الثنايا العليا، فيظهر طرف اللسان قليلاً. أما السين والزاي فاللسان معهما خلف الأسنان.',
+        bodyEn: 'Tha, dhal and dha are made with the tip of the tongue touching the edge of the upper front teeth, so the tip shows a little. With sin and zay the tongue stays behind the teeth.',
+        examples: [
+          { text: 'ثُمَّ', s: 102, a: 4, noteAr: 'ثاء', noteEn: 'tha' },
+          { text: 'ٱلنَّاسِ', s: 114, a: 1, noteAr: 'سين', noteEn: 'sin' },
+          { text: 'ٱلَّذِينَ', s: 1, a: 7, noteAr: 'ذال', noteEn: 'dhal' },
+          { text: 'زُلۡزِلَتِ', s: 99, a: 1, noteAr: 'زاي', noteEn: 'zay' },
+        ],
+      },
+      {
+        ar: 'الضاد والظاء',
+        en: 'Dad and dha',
+        bodyAr: 'الضاد من حافة اللسان مع الأضراس ولا يخرج معها طرف اللسان. والظاء من طرف اللسان مع أطراف الثنايا العليا. وكلاهما مفخم.',
+        bodyEn: 'Dad comes from the side of the tongue against the molars and the tip does not come out. Dha comes from the tip of the tongue at the edge of the upper front teeth. Both are heavy.',
+        examples: [
+          { text: 'وَلَا ٱلضَّآلِّينَ', s: 1, a: 7, noteAr: 'ضاد', noteEn: 'dad' },
+          { text: 'ٱلظَّٰلِمِينَ', s: 2, a: 35, noteAr: 'ظاء', noteEn: 'dha' },
+        ],
+      },
+      {
+        ar: 'القاف والكاف',
+        en: 'Qaf and kaf',
+        bodyAr: 'القاف من أقصى اللسان مع ما فوقه من الحنك اللين، وهي مفخمة. والكاف أقرب إلى الفم قليلاً، وهي مرققة.',
+        bodyEn: 'Qaf comes from the very back of the tongue against the soft palate and is heavy. Kaf is a little further forward and is light.',
+        examples: [
+          { text: 'قُلۡ', s: 112, a: 1, noteAr: 'قاف', noteEn: 'qaf' },
+          { text: 'كُفُوًا', s: 112, a: 4, noteAr: 'كاف', noteEn: 'kaf' },
+        ],
+      },
+      {
+        ar: 'الحاء والهاء، والعين والهمزة',
+        en: 'Ha and soft ha, ayn and hamza',
+        bodyAr: 'الهمزة والهاء من أقصى الحلق، والعين والحاء من وسطه. الحاء فيها احتكاك واضح بلا صوت، والعين صوتها مجهور.',
+        bodyEn: 'Hamza and the soft ha come from the deepest part of the throat. Ayn and ha come from its middle. Ha has clear friction with no voice, and ayn is voiced.',
+        examples: [
+          { text: 'ٱلۡحَمۡدُ', s: 1, a: 2, noteAr: 'حاء', noteEn: 'ha' },
+          { text: 'ٱهۡدِنَا', s: 1, a: 6, noteAr: 'هاء', noteEn: 'soft ha' },
+          { text: 'أَعُوذُ', s: 113, a: 1, noteAr: 'همزة ثم عين', noteEn: 'hamza then ayn' },
+        ],
+      },
+      {
+        ar: 'الصاد والسين، والطاء والتاء',
+        en: 'Sad and sin, heavy ta and light ta',
+        bodyAr: 'المخرج واحد في كل زوج، والفرق في التفخيم: الصاد والطاء مفخمتان، والسين والتاء مرققتان.',
+        bodyEn: 'Each pair shares one place in the mouth. The difference is weight: sad and the heavy ta are full, sin and the light ta are thin.',
+        examples: [
+          { text: 'ٱلصَّمَدُ', s: 112, a: 2, noteAr: 'صاد', noteEn: 'sad' },
+          { text: 'ٱلۡوَسۡوَاسِ', s: 114, a: 4, noteAr: 'سين', noteEn: 'sin' },
+          { text: 'ٱلصِّرَٰطَ', s: 1, a: 6, noteAr: 'طاء', noteEn: 'heavy ta' },
+          { text: 'تَبَّتۡ', s: 111, a: 1, noteAr: 'تاء', noteEn: 'light ta' },
+        ],
+      },
+    ],
+  },
+  {
     id: 'noon',
     ar: 'النون الساكنة والتنوين',
     en: 'Noon sakinah and tanween',

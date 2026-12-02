@@ -374,6 +374,11 @@ function Result({
           {t.tryAgain}
         </button>
       </div>
+      {!perfect && (
+        <a className="link-btn tips-link" href="#/learn">
+          {t.tajweedTips}
+        </a>
+      )}
       {onNext && (
         <button className={`btn big${perfect ? ' primary' : ''}`} onClick={onNext}>
           {t.nextAyah}

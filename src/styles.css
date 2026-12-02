@@ -1330,3 +1330,9 @@ input[type='range'] {
   font-size: 13px;
   color: var(--danger);
 }
+.tips-link {
+  display: block;
+  text-align: center;
+  margin: 10px 0 4px;
+  text-decoration: underline;
+}
