@@ -1,5 +1,5 @@
-// Change the words here. Each line of the vertical version is its own row of letters.
-export const TITLE = { reel: ["LAC", "QUER"], wide: ["LACQUER"], tagline: "motion studio" };
+// Change the words here. Leave the tagline empty for none. Each line of the vertical version is its own row of letters.
+export const TITLE = { reel: ["MAN", "SURI"], wide: ["MANSURI"], tagline: "" };
 
 export const FPS = 30;
 export const SECONDS = 6.5;
