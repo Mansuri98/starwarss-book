@@ -6,9 +6,8 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "sound": "node --experimental-strip-types scripts/sound.ts",
-    "reel": "npm run sound && remotion render src/index.ts Reel out/title-reel-1080x1920.mp4",
-    "wide": "npm run sound && remotion render src/index.ts Wide out/title-wide-1920x1080.mp4",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "video": "npm run sound && remotion render src/index.ts"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",
