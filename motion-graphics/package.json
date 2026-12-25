@@ -1,0 +1,30 @@
+{
+  "name": "motion-graphics",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "sound": "node --experimental-strip-types scripts/sound.ts",
+    "reel": "npm run sound && remotion render src/index.ts Reel out/title-reel-1080x1920.mp4",
+    "wide": "npm run sound && remotion render src/index.ts Wide out/title-wide-1920x1080.mp4",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/cli": "^4.0.551",
+    "@remotion/three": "^4.0.551",
+    "opentype.js": "^2.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.551",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/opentype.js": "^1.3.10",
+    "@types/react": "^19.3.4",
+    "@types/three": "^0.188.0",
+    "typescript": "^5.9.3"
+  }
+}
