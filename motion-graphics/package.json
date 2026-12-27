@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "sound": "node --experimental-strip-types scripts/sound.ts",
+    "sound": "node --experimental-strip-types scripts/sound.ts && node --experimental-strip-types scripts/sip-sound.ts",
     "typecheck": "tsc --noEmit",
     "video": "npm run sound && remotion render src/index.ts"
   },
